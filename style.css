@@ -626,3 +626,7 @@ body.driving #hud, body.driving .vignette { display: none; }
 .dm-legs { margin-top: 12px; display: grid; gap: 7px; } .dm-legs div { display: grid; grid-template-columns: 108px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; text-align: left; } .dm-legs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dm-legs i { margin: 0; } .dm-legs em { font-style: normal; font-weight: 900; text-align: right; }
 @media (max-height: 700px) { .dv-lever i { height: 21px; font-size: 11px; } .dv-lever i.z { height: 24px; } .dv-eb { height: 34px; } .dv-speed b { font-size: 38px; } .dv-stop { bottom: calc(240px + var(--safe-b)); } .dv-card { top: 44%; } }
 @media (max-height: 480px) { .dv-top { max-width: 420px; padding: 6px 12px; } .dv-btns { position: absolute; left: 100%; bottom: 0; flex-direction: column; width: 74px; margin-left: 6px; } .dv-btns button { flex: none; height: 26px; } .dv-lever i { height: 17px; } .dv-lever i.z { height: 19px; } .dv-hint { margin-top: 4px; min-height: 26px; padding: 4px 0; } .dv-left { padding: 9px; bottom: 8px; } .dv-right { bottom: 8px; } .dv-stop { bottom: 26px; } .dv-eb { height: 28px; margin-top: 4px; } }
+
+/* 좁은 화면에서 노선도와 시점 버튼이 겹치지 않게 */
+@media (min-width: 421px) { .modes { top: calc(134px + var(--safe-t)); } }
+@media (max-width: 900px) { #mapwrap { right: auto; left: calc(10px + var(--safe-l)); top: calc(66px + var(--safe-t)); } }

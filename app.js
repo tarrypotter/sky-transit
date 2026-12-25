@@ -1,9 +1,11 @@
 /* 하늘열차 3D — 앱 셸 · 카메라 · 실측 미니맵 · UI */
 import * as THREE from './three.module.js';
 import { OrbitControls } from './OrbitControls.js';
-import { buildWorld, ROUTES, DECK, ROAD } from './world.js';
+import { buildWorld, ROUTES, DECK, ROAD, TRACK } from './world.js';
 import { buildFleet } from './vehicles.js';
 import { buildTraffic } from './traffic.js';
+import { createSoftRenderer } from './soft.js';
+import { createDrive } from './drive.js?v=2.0.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -35,12 +37,14 @@ async function boot() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false });
   } catch (e) {
-    showFallback('이 브라우저에서는 WebGL을 시작할 수 없습니다.');
-    return;
+    renderer = null;
   }
   if (!renderer || !renderer.getContext()) {
-    showFallback('이 브라우저에서는 WebGL을 사용할 수 없습니다.');
-    return;
+    // WebGL이 없으면 같은 노선을 2D 그림으로 보여 준다
+    const c2 = canvas.cloneNode(false);
+    canvas.replaceWith(c2);
+    renderer = createSoftRenderer(c2);
+    document.body.classList.add('soft');
   }
 
   const mobile = Math.min(window.innerWidth, window.innerHeight) < 620;
@@ -100,6 +104,9 @@ async function boot() {
   const traffic = () => traffics[state.route];
   const stations = () => corridor().cfg.stations;
 
+  let drive = null;
+  if (renderer.soft) renderer.setSource(() => ({ line: line(), stations: stations(), vehicles: fleet().vehicles, time: state.time, mark: state.markS, s: fleet().vehicles[state.focus].s }));
+
   const pointer = new THREE.Vector3();
   const lookTmp = new THREE.Vector3();
   const camTmp = new THREE.Vector3();
@@ -138,6 +145,7 @@ async function boot() {
   }
 
   function setMode(mode, silent) {
+    if (drive && drive.active && !['chase', 'passenger', 'forward'].includes(mode)) return;
     state.mode = mode;
     if (mode === 'chase' || mode === 'top' || mode === 'passenger' || mode === 'forward') state.camReady = false;
     $$('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
@@ -518,6 +526,46 @@ async function boot() {
   $('#loader')?.classList.add('gone');
   setProgress(100, '출발');
 
+  /* ── 직접 운전 ── */
+  let before = null;
+  let stopMark = null;
+  drive = createDrive({
+    routes: Object.fromEntries(Object.entries(world.corridors).map(([k, c]) => [k, c.cfg])),
+    lane: TRACK.a,
+    fleet, line, stations,
+    take(route) {
+      before = { mode: ['chase', 'top', 'passenger', 'forward'].includes(state.mode) ? state.mode : 'chase' };
+      if (state.route !== route) {
+        $$('#routeToggle button').forEach((x) => x.classList.toggle('on', x.dataset.route === route));
+        setRoute(route);
+      }
+      state.focus = 0;
+      $('#help').classList.add('hidden');
+      $('#toast').classList.remove('show');
+    },
+    mark(s) {
+      if (!stopMark) {
+        stopMark = new THREE.Group();
+        const y = new THREE.MeshBasicMaterial({ color: 0xffc531 }), d = new THREE.MeshBasicMaterial({ color: 0x18222b });
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 2.5), y); bar.position.y = 0.36;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), d); post.position.set(0, 1.1, -1.95);
+        const board = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.8, 0.8), y); board.position.set(0, 2.3, -1.95);
+        stopMark.add(bar, post, board);
+        scene.add(stopMark);
+      }
+      stopMark.visible = s !== null;
+      if (s === null) { state.markS = null; return; }
+      const f = line().frame(Math.min(line().len, s));
+      state.markS = s;
+      stopMark.position.set(f.p.x + f.side.x * TRACK.a, DECK.y, f.p.z + f.side.z * TRACK.a);
+      stopMark.rotation.y = f.h;
+    },
+    others(v, on) { for (const o of fleet().vehicles) if (o !== v) o.group.visible = on || o.dir < 0; },
+    camera(m) { setMode(m, true); },
+    release() { setMode(before ? before.mode : 'chase', true); updateHud(); },
+  });
+  $('#btnDrive').addEventListener('click', () => drive.openMenu());
+
   /* ── 루프 ── */
   const clock = new THREE.Clock();
   const up = new THREE.Vector3(0, 1, 0);
@@ -527,11 +575,14 @@ async function boot() {
 
   function frame() {
     const raw = Math.min(clock.getDelta(), 0.05);
-    const dt = raw * state.speed * (state.playing ? 1 : 0);
+    const driving = drive && drive.active;
+    const dt = raw * (driving ? 1 : state.speed * (state.playing ? 1 : 0));
+    if (driving) drive.update(raw);
 
-    corridor().update(raw * (state.playing ? 1 : 0));
-    fleet().update(dt, !state.playing);
-    traffic().update(dt, !state.playing);
+    corridor().update(raw * (driving || state.playing ? 1 : 0));
+    fleet().update(dt, !driving && !state.playing);
+    traffic().update(dt, !driving && !state.playing);
+    if (driving) for (const o of fleet().vehicles) if (!o.manual) o.group.visible = o.dir < 0 && o.state !== 'turn';
 
     const v = fleet().vehicles[state.focus];
     const f = line().frame(v.s);
@@ -573,6 +624,13 @@ async function boot() {
       v.group.localToWorld(camTmp);
       lookTmp.set(v.len / 2 + 220, 1.6, 0);
       v.group.localToWorld(lookTmp);
+      if (driving) {
+        // 직접 몰 때는 굽은 선로를 따라 앞을 본다
+        const nose = line().frame(v.s + v.len / 2 + 2.2), far = line().frame(Math.min(line().len, v.s + v.len / 2 + 34));
+        camTmp.copy(nose.p).addScaledVector(nose.side, v.u); camTmp.y = DECK.y + 2.75;
+        lookTmp.copy(far.p).addScaledVector(far.side, v.u); lookTmp.y = DECK.y + 1.5;
+        if (v.s + v.len / 2 + 34 > line().len) lookTmp.addScaledVector(nose.t, 20);
+      }
       const k = 1 - Math.exp(-raw * 10);
       camera.position.lerp(camTmp, state.camReady ? k : 1);
       smoothLook.lerp(lookTmp, state.camReady ? Math.min(1, k * 1.7) : 1);
@@ -631,7 +689,7 @@ async function boot() {
 
   window.__sky = {
     scene, camera, renderer, world, state, fleets, traffics, controls,
-    setMode, setRoute, setVehicle, setNightFx, flyToStation, fleet, corridor, line, drawMap,
+    setMode, setRoute, setVehicle, setNightFx, flyToStation, fleet, corridor, line, drawMap, drive,
   };
 
   if ('serviceWorker' in navigator) {
@@ -655,5 +713,5 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
-  showFallback('하늘 정거장을 준비하는 중 문제가 생겼습니다. 새로고침해 주세요.');
+  showFallback('화면을 불러오지 못했습니다. 새로고침해 주세요.');
 });

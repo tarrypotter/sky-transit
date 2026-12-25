@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=1.6.0">
+<link rel="stylesheet" href="./style.css?v=2.0.0">
 </head>
 <body>
 <canvas id="scene" aria-label="하늘열차 3D 시뮬레이터"></canvas>
@@ -68,8 +68,9 @@
       <span class="sep"></span>
       <span class="status" id="status">무인 자율주행</span>
     </div>
-    <div class="hr3"><span>운행 간격 5분</span><span>정원 200인승</span><span>방음벽 적용</span></div>
-  </div>
+      </div>
+
+  <button id="btnDrive" type="button">직접 운전</button>
 
   <div class="bottom">
     <div class="strip-wrap">
@@ -124,7 +125,7 @@
 <div id="loader">
   <div class="ld-inner">
     <div class="ld-mark"><span></span></div>
-    <p class="ld-title">실측 지도 위에 하늘 정거장을 짓고 있습니다</p>
+    <p class="ld-title">하늘 정거장을 짓는 중</p>
     <div class="bar"><span></span></div>
     <p class="label">대전–세종 좌표를 불러오는 중</p>
   </div>
@@ -132,6 +133,6 @@
 
 <noscript><div class="noscript">자바스크립트를 켜야 3D 하늘 정거장이 열립니다.</div></noscript>
 
-<script type="module" src="./app.js?v=1.6.0"></script>
+<script type="module" src="./app.js?v=2.0.0"></script>
 </body>
 </html>

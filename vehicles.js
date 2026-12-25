@@ -318,7 +318,9 @@ export function buildFleet(corridor, kind) {
       if (paused || dt <= 0) return;
       const L = line.len;
       for (const v of vehicles) {
-        if (v.state === 'dwell') {
+        if (v.manual) {
+          // 직접 운전 중에는 drive.js가 위치를 정한다
+        } else if (v.state === 'dwell') {
           v.dwell -= dt;
           v.doorTarget = 1;
           if (v.dwell <= 0) {

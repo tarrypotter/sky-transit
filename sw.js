@@ -1,10 +1,12 @@
 /* 하늘열차 3D 서비스 워커 — 앱 셸을 캐시하되, 새 배포는 바로 받아온다 */
-const VERSION = 'skytrain-v1.6.0-r2';
+const VERSION = 'skytrain-v2.0.0';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=1.6.0',
-  './app.js?v=1.6.0',
+  './style.css?v=2.0.0',
+  './app.js?v=2.0.0',
+  './drive.js?v=2.0.0',
+  './soft.js',
   './route-geo.js',
   './world.js',
   './vehicles.js',

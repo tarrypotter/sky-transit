@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?t=1798558797589">
+<link rel="stylesheet" href="./style.css?t=1798558956009">
 <meta name="robots" content="noindex"><style>#gl{background:#333 url(./og.jpg?2) center/cover}</style></head>
 <body data-screen="boot">
 <canvas id="gl" aria-label="운전 화면"></canvas>
@@ -55,10 +55,10 @@
   <div id="hint" hidden></div>
 </section>
 
-<dialog id="pause" aria-label="잠깐 멈춤"><h2>잠깐 멈춤</h2><button class="go" data-act="resume">계속 달리기</button><button data-act="again">처음부터</button><button data-act="settings">설정</button><button data-act="roads">다른 길</button><button data-act="garage">차고로</button></dialog>
-<dialog id="result" aria-label="결과"><h2></h2><div class="body"></div><div class="btns"><button class="go" data-act="again">한 번 더</button><button data-act="roads">다른 길</button><button data-act="garage">다른 차</button></div></dialog>
-<dialog id="settings" aria-label="설정"><header><h2>설정</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
+<dialog id="pause" aria-label="잠깐 멈춤"><h2 tabindex="-1" autofocus>잠깐 멈춤</h2><button class="go" data-act="resume">계속 달리기</button><button data-act="again">처음부터</button><button data-act="settings">설정</button><button data-act="roads">다른 길</button><button data-act="garage">차고로</button></dialog>
+<dialog id="result" aria-label="결과"><h2 tabindex="-1" autofocus></h2><div class="body"></div><div class="btns"><button class="go" data-act="again">한 번 더</button><button data-act="roads">다른 길</button><button data-act="garage">다른 차</button></div></dialog>
+<dialog id="settings" aria-label="설정"><header><h2 tabindex="-1" autofocus>설정</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
 <div id="nogl" hidden><b>운전석</b><p>이 브라우저에서는 3D 화면을 켤 수 없어요.<br>사파리나 크롬 새 버전으로 열어 주세요.</p></div>
-<script type="module" src="./ui.js?t=1798558797589"></script>
+<script type="module" src="./ui.js?t=1798558956009"></script>
 <script>const q=new URLSearchParams(location.search);if(q.get('fresh')!==null)localStorage.removeItem('unjeonseok.v1');let i=0;const seq=(q.get('seq')||'').split(',').filter(Boolean);const step=()=>{const s=seq[i++];if(!s)return;if(s==='fin'){const g=__drive.game;g.finish(g.mode==='test'?{acc:3.12,brk:37.7,sla:16.3,miss:1}:g.mode==='coffee'?{time:171.3,cup:.64}:{time:131.24});return setTimeout(step,2200)}if(s==='lab'){const L={};['solgae','gureum','beom','bawi','baram','goyo'].forEach((k,i)=>L[k]={acc:5+i*.7,brk:40+i,sla:15+i*.4});__drive.S.lab=L;return step()}const e=/^\d+$/.test(s)?null:document.querySelector(s.startsWith('@')?'[data-id="'+s.slice(1)+'"]':s.startsWith('.')||s.startsWith('#')?s:'.scr:not([hidden]) [data-act="'+s+'"],dialog[open] [data-act="'+s+'"]');e&&e.click();setTimeout(step,/^\d+$/.test(s)?+s:260)};setTimeout(step,900)</script></body>
 </html>

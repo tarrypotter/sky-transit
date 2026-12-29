@@ -211,7 +211,7 @@ export class World {
     if (this.sea.visible) { const u = this.seaMat.uniforms; u.hor.value.copy(sky.u.hor.value); u.top.value.copy(sky.u.mid.value); u.sunC.value.copy(sky.u.sunC.value).multiplyScalar(sky.over ? 0 : time === 'night' ? 0.5 : 1); }
   }
   clear() { for (const [, c] of this.chunks) this.drop(c); this.chunks.clear(); this.job = null; }
-  drop(c) { this.root.remove(c.g); c.g.traverse((o) => { if (o.userData.own && o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
+  drop(c) { this.root.remove(c.g); c.g.traverse((o) => { if (o.isInstancedMesh && o.geometry.userData.part) { const g = o.geometry; g.index = null; for (const k in g.attributes) if (!g.attributes[k].isInstancedBufferAttribute) delete g.attributes[k]; g.dispose(); } if (o.userData.own && o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
   /* 앞쪽은 만들고 뒤쪽은 치운다 */
   update(s, budget = 3) {
     const a = Math.max(0, Math.floor((s - this.behind) / CHUNK)), b = Math.floor((s + this.ahead) / CHUNK);
@@ -232,7 +232,7 @@ export class World {
   inst(c, geo, mat, list, o = {}) {
     if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length), d = this.dummy, rd = new Float32Array(list.length * 4), ib = o.b ? new Float32Array(list.length * 4) : null;
     list.forEach((e, i) => { d.position.set(e.x - c.o.x, e.y - c.o.y, e.z - c.o.z); d.rotation.set(e.rx || 0, e.ry || 0, e.rz || 0, 'YXZ'); if (e.sc) d.scale.set(e.sc[0], e.sc[1], e.sc[2]); else d.scale.setScalar(e.s || 1); d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (e.c) m.setColorAt(i, _c.setRGB(e.c[0], e.c[1], e.c[2])); rd.set([e.d || 0, e.ls || 0, e.h || 0, e.t || 0], i * 4); if (ib) ib.set(e.b, i * 4); });
-    const g = new THREE.BufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setAttribute('iRd', new THREE.InstancedBufferAttribute(rd, 4)); if (ib) g.setAttribute('iB', new THREE.InstancedBufferAttribute(ib, 4));
+    const g = new THREE.BufferGeometry(); g.userData.part = 1; g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setAttribute('iRd', new THREE.InstancedBufferAttribute(rd, 4)); if (ib) g.setAttribute('iB', new THREE.InstancedBufferAttribute(ib, 4));
     m.geometry = g; m.position.copy(c.o); m.castShadow = !!o.cast; m.receiveShadow = o.recv !== false; c.g.add(m); return m;
   }
   *build(c) {

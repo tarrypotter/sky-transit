@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>운전석</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="운전석에 앉아 달리는 1인칭 3D 운전 게임">
+<meta name="theme-color" content="#0e4a4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="운전석">
+<meta property="og:title" content="운전석">
+<meta property="og:description" content="운전석에 앉아 달리는 1인칭 3D 운전 게임">
+<meta property="og:image" content="https://tarrypotter.github.io/sky-transit/drive/og.jpg">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css?t=1798558554072">
+<meta name="robots" content="noindex"><style>#gl{background:#333 url(./og.jpg?2) center/cover}</style></head>
+<body data-screen="boot">
+<canvas id="gl" aria-label="운전 화면"></canvas>
+
+<section id="garage" class="scr" aria-label="차 고르기">
+  <header class="top"><h1 class="brand">운전석</h1><button class="ic" data-act="sound" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button><button class="ic" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/></svg></button></header>
+  <div id="stage"><button class="arrow" data-act="prev" aria-label="앞 차"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="arrow" data-act="next" aria-label="다음 차"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+  <div id="panel">
+    <nav id="names" aria-label="차 이름"></nav>
+    <div class="about"><h2 id="kind"></h2><p id="say"></p></div>
+    <div id="colors" role="group" aria-label="색"></div>
+    <button class="go" data-act="road">길 고르기</button>
+  </div>
+</section>
+
+<section id="road" class="scr" aria-label="길 고르기" hidden>
+  <div id="photo" aria-hidden="true"><img alt=""><img alt=""></div>
+  <header class="top"><button class="ic" data-act="garage" aria-label="차고로 돌아가기"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button></header>
+  <div class="pick">
+    <nav id="roads" aria-label="길"></nav>
+    <div class="opts"><div id="times" class="row" role="group" aria-label="시간"></div><div id="weas" class="row" role="group" aria-label="날씨"></div><div id="modes" class="row" role="group" aria-label="하기"></div><p id="best"></p><button class="go" data-act="start">출발</button></div>
+  </div>
+</section>
+
+<section id="load" class="scr" hidden><b id="loadName"></b><i><s id="loadBar"></s></i></section>
+
+<section id="hud" class="scr" aria-label="주행" hidden>
+  <div id="pad"></div>
+  <div class="hud-top"><button class="hb" data-act="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><div id="stat" hidden><b></b><span></span><i><s></s></i></div><button class="hb wide" data-act="auto" aria-pressed="false">맡기기</button><button class="hb" data-act="view" aria-label="보는 자리 바꾸기"><svg viewBox="0 0 24 24"><path d="M3.5 12S6.6 6.5 12 6.5 20.5 12 20.5 12 17.4 17.5 12 17.5 3.5 12 3.5 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
+  <div id="count" aria-live="assertive"></div><p id="tip" hidden></p>
+  <button id="back" data-act="rescue" hidden>길로 돌아가기</button>
+  <div id="speed" hidden><b>0</b><span>km/h</span></div>
+  <div id="arrows" hidden><button data-hold="left" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button data-hold="right" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+  <div id="pedals"><button data-hold="brk" class="p-b" aria-label="브레이크"><i></i></button><button data-hold="gas" class="p-g" aria-label="가속"><i></i></button></div>
+  <div id="hint" hidden></div>
+</section>
+
+<dialog id="pause" aria-label="잠깐 멈춤"><h2>잠깐 멈춤</h2><button class="go" data-act="resume">계속 달리기</button><button data-act="again">처음부터</button><button data-act="settings">설정</button><button data-act="roads">다른 길</button><button data-act="garage">차고로</button></dialog>
+<dialog id="result" aria-label="결과"><h2></h2><div class="body"></div><div class="btns"><button class="go" data-act="again">한 번 더</button><button data-act="roads">다른 길</button><button data-act="garage">다른 차</button></div></dialog>
+<dialog id="settings" aria-label="설정"><header><h2>설정</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
+<div id="nogl" hidden><b>운전석</b><p>이 브라우저에서는 3D 화면을 켤 수 없어요.<br>사파리나 크롬 새 버전으로 열어 주세요.</p></div>
+<script type="module" src="./ui.js?t=1798558554072"></script>
+</body>
+</html>

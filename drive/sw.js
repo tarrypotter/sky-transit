@@ -1,6 +1,6 @@
 /* 운전석 서비스 워커: 이 폴더의 파일만 다루고, 이름이 unjeonseok- 으로 시작하는 보관함만 정리한다 */
-const VERSION = 'unjeonseok-1.0.0', PHOTOS = 'unjeonseok-road-1';
-const SHELL = ['./', './style.css?v=1.0.0', './app.js?v=1.0.0', './fonts/title.woff2', './fonts/title-n.woff2', './fonts/text.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './road/coast-dusk.webp', './road/pass-day.webp', './road/highway-day.webp', './road/city-night.webp', './road/forest-day.webp', './road/track-day.webp'];
+const VERSION = 'unjeonseok-1.0.1', PHOTOS = 'unjeonseok-road-1';
+const SHELL = ['./', './style.css?v=1.0.1', './app.js?v=1.0.1', './fonts/title.woff2', './fonts/title-n.woff2', './fonts/text.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './road/coast-dusk.webp', './road/pass-day.webp', './road/highway-day.webp', './road/city-night.webp', './road/forest-day.webp', './road/track-day.webp'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('unjeonseok-') && n !== VERSION && n !== PHOTOS).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

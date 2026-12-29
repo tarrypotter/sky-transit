@@ -97,7 +97,7 @@ export class Game {
   }
   render() {
     const r = this.r, v = this.view; if (v === 'seat' && this.frame % this.mirEvery === 0) { const e = _p.set(0, this.cst.E.y + 0.06, this.body.userData.S.zT * 0.55).applyMatrix4(this.car3.matrixWorld); this.mc.position.copy(e); this.mc.rotation.set(-0.02, Math.PI - this.c.yaw, 0); this.mc.updateMatrixWorld(true); this.car3.visible = false; const a = r.shadowMap.autoUpdate, w = this.wx.rain.visible, q = this.wx.snow.visible; r.shadowMap.autoUpdate = false; this.wx.rain.visible = this.wx.snow.visible = false; const o = this.sky.mesh.position.clone(); this.sky.mesh.position.copy(e); this.sky.mesh.updateMatrixWorld(); r.setRenderTarget(this.mt); r.render(this.scene, this.mc); r.setRenderTarget(null); this.sky.mesh.position.copy(o); r.shadowMap.autoUpdate = a; this.car3.visible = true; this.wx.rain.visible = w; this.wx.snow.visible = q; }
-    r.render(this.scene, this.cam);
+    const P = this.post; if (!P) return r.render(this.scene, this.cam); P.begin(); r.render(this.scene, this.cam); P.end(this.look2);
   }
 }
 const first = (a, b) => (a === undefined ? b : a); const _f = new V(), _r = new V(), _e = new V(), _f2 = new V(), _p = new V(), _v = new V();

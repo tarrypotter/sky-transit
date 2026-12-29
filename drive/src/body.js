@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, lerp, smooth, curve, TAU } from './util.js';
-import { canvas, ctex, FONT } from './tex.js';
+import { canvas, ctex, FONT, once } from './tex.js';
 import { patch, U } from './sky.js';
 
 /* 겉모습은 모두 직접 만든 모양이다. 옆선, 너비, 단면을 곡선으로 정하고 이어 붙인다. */
@@ -63,8 +63,8 @@ function project(g0, S, r) { const g = g0.toNonIndexed(), p = g.attributes.posit
 
 /* ── 겉면 그림 ── */
 export function skin(spec, S, lod = 0) {
-  const k = lod ? 0.5 : 1, mk = () => { const [c, x] = canvas(AT.W * k, AT.H * k); x.scale(k, k); return [c, x]; };
-  const [c, x] = mk(), [c2, o] = mk(), [c3, e] = mk(), b = S.b, L = b.L, H = 2.05;
+  const k = lod ? 0.5 : 1, mk = (k) => { const [c, x] = canvas(AT.W * k, AT.H * k); x.scale(k, k); return [c, x]; };
+  const [c, x] = mk(k), [c2, o] = mk(k * (skin.lite ? 0.5 : 1)), [c3, e] = mk(k * (skin.lite ? 0.5 : 1)), b = S.b, L = b.L, H = 2.05;
   x.fillStyle = '#fff'; x.fillRect(0, 0, AT.W, AT.H); o.fillStyle = 'rgb(255,60,30)'; o.fillRect(0, 0, AT.W, AT.H); e.fillStyle = '#000'; e.fillRect(0, 0, AT.W, AT.H);
   const V = { side: (z, y) => [AT.side[0] + (z - S.zN) / L * AT.side[2], AT.side[1] + (1 - y / H) * AT.side[3]], top: (z, a) => [AT.top[0] + (z - S.zN) / L * AT.top[2], AT.top[1] + a / 1.1 * AT.top[3]], front: (a, y) => [AT.front[0] + a / 1.1 * AT.front[2], AT.front[1] + (1 - y / H) * AT.front[3]], back: (a, y) => [AT.back[0] + a / 1.1 * AT.back[2], AT.back[1] + (1 - y / H) * AT.back[3]] };
   const sc = { side: AT.side[2] / L, top: AT.top[2] / L, front: AT.front[2] / 1.1, back: AT.back[2] / 1.1 };
@@ -99,7 +99,7 @@ export function skin(spec, S, lod = 0) {
     for (const [zz, y] of q.handles || []) { const z = tz(zz); if (q.flush) { G.line('side', [[z - 0.09, y], [z + 0.09, y]], 0.03, 'rgba(0,0,0,.35)'); G.line('side', [[z - 0.085, y], [z + 0.085, y]], 0.018, '#e9e9e9'); } else { G.line('side', [[z - 0.08, y - 0.012], [z + 0.08, y - 0.012]], 0.034, 'rgba(0,0,0,.45)'); G.line('side', [[z - 0.09, y], [z + 0.09, y]], 0.02, ...(q.trim === 'chrome' ? CHR : ['#fff'])); } }
   });
   q.draw(G, S, clip);
-  return { map: ctex(c, { aniso: 8 }), orm: ctex(c2, { linear: 1, aniso: 8 }), em: ctex(c3, { linear: 1 }) };
+  return { map: once(ctex(c, { aniso: 8 })), orm: once(ctex(c2, { linear: 1, aniso: 4 })), em: once(ctex(c3, { linear: 1 })) };
 }
 export function paintMat(tx, col, o = {}) {
   const u = { uPaint: { value: new THREE.Color(col) }, uFlake: { value: o.flake || 0 }, uOrm: { value: tx.orm }, uEm: { value: tx.em }, uHead: { value: 0 }, uTail: { value: 0 }, uTurn: { value: new THREE.Vector2() } };

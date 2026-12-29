@@ -171,3 +171,6 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
 @media (max-aspect-ratio:1/1) and (max-height:620px){.about p{min-height:0;font-size:14px}#panel{gap:9px}.pick{gap:10px}#roads button{padding:6px 0;font-size:26px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#count span{animation:none}}
 @media (min-aspect-ratio:1/1) and (max-width:900px){#photo::after{background:rgba(8,10,12,.5)}}
+
+#nogl button{justify-self:center;background:#ff6a3d;color:#06282b;font-weight:800;min-height:52px;padding:0 30px;border-radius:4px}
+#nogl small{font-size:12px;opacity:.7;user-select:text;-webkit-user-select:text}

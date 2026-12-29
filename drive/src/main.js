@@ -7,10 +7,13 @@ import { Studio } from './studio.js';
 import { Game, VIEWS } from './game.js';
 import { Sound } from './audio.js';
 import { clamp, damp } from './util.js';
+import { skin } from './body.js';
 
 for (const c of CARS) c.cab = CABS[c.id];
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], B = document.body, KEY = 'unjeonseok.v1';
 const touch = /[?&]touch\b/.test(location.search) || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && !matchMedia('(pointer: fine)').matches);
+
+const boot0 = window.__boot || { lite: 0, ok: false, busy() {}, lower() {}, again() { return false; }, fail() {}, reset() {} }, LITE = boot0.lite; skin.lite = touch || LITE > 0;
 
 /* 저장 */
 const S = Object.assign({ car: 'yuseong', color: {}, road: 'coast', time: 'dusk', wea: 'clear', mode: 'free', view: 'seat', steer: 'drag', fov: 1, pic: 'auto', vol: 0.9, snd: true, help: true, best: {}, lab: {}, seen: 0, km: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
@@ -28,9 +31,9 @@ function theme(c) { const r = document.documentElement.style; r.setProperty('--w
 /* 3D */
 let R, studio, game, snd = new Sound(), scr = 'boot', W = 0, H = 0, scale = 1, playing = false, last = 0;
 snd.vol = S.vol; snd.on = S.snd;
-function dpr() { const base = Math.min(devicePixelRatio || 1, 2), cap = S.pic === 'high' ? 5e6 : touch ? 1.7e6 : 2.6e6; return Math.min(base, Math.sqrt(cap / Math.max(1, W * H))) * (S.pic === 'low' ? 0.68 : S.pic === 'high' ? 1 : scale); }
-function size() { W = innerWidth; H = innerHeight; if (!R) return; R.setPixelRatio(scr === 'garage' || scr === 'boot' ? Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (W * H))) : dpr()); R.setSize(W, H, false); const ph = $('#panel').offsetHeight || 260; if (scr === 'garage' || scr === 'boot') { document.documentElement.style.setProperty('--ph', ph + 'px'); studio && studio.size(W, H, ph); } if (game) game.size(W, H); }
-function quality() { return S.pic === 'low' || (S.pic === 'auto' && scale < 0.7) ? 1 : 2; }
+function dpr() { const base = Math.min(devicePixelRatio || 1, 2), cap = LITE ? 0.8e6 : S.pic === 'high' ? 5e6 : touch ? 1.7e6 : 2.6e6; return Math.min(base, Math.sqrt(cap / Math.max(1, W * H))) * (S.pic === 'low' ? 0.68 : S.pic === 'high' ? 1 : scale); }
+function size() { W = innerWidth; H = innerHeight; if (!R) return; R.setPixelRatio(scr === 'garage' || scr === 'boot' ? Math.min(devicePixelRatio || 1, 2, Math.sqrt((LITE ? 0.9e6 : touch ? 2e6 : 4e6) / (W * H))) : dpr()); R.setSize(W, H, false); const ph = $('#panel').offsetHeight || 260; if (scr === 'garage' || scr === 'boot') { document.documentElement.style.setProperty('--ph', ph + 'px'); studio && studio.size(W, H, ph); } if (game) game.size(W, H); }
+function quality() { return LITE || S.pic === 'low' || (S.pic === 'auto' && scale < 0.7) ? 1 : 2; }
 const meter = { n: 0, t: 0, calm: 0 };
 function measure(dt) { if (S.pic !== 'auto' || !playing || document.hidden || dt > 0.25) return; meter.n++; meter.t += dt; if (meter.n < 50) return; const ms = meter.t / meter.n * 1000; meter.n = meter.t = 0; if (ms > 21.5 && scale > 0.55) { scale = Math.max(0.55, scale * (ms > 30 ? 0.8 : 0.9)); meter.calm = 0; if (scale < 0.7 && game.q > 1) game.setQ(1); size(); } else if (ms < 17.6 && scale < 1 && ++meter.calm > 14) { meter.calm = -20; scale = Math.min(1, scale * 1.06); size(); } }
 
@@ -54,8 +57,8 @@ function roads() { push(); go('road'); roadUI(); }
 
 /* 주행 */
 async function drive(again) {
-  push(); const c = spec(); theme(c); $('#loadName').textContent = c.name; const bar = $('#loadBar'); bar.style.transform = 'scaleX(.02)'; go('load'); snd.start(); snd.set(S.snd); snd.quiet(true); await new Promise((r) => setTimeout(r, 60));
-  if (!game) { game = new Game(R, snd); game.onDone = result; game.onNote = note; } game.setQ(quality()); game.size(W, H); await game.load(c, color(), { road: S.road, time: S.time, wea: S.wea, mode: S.mode }, (p) => { bar.style.transform = `scaleX(${p})`; }); game.km = 1200 + CARS.indexOf(c) * 3711 + (S.km[c.id] || 0); game.view = S.view; game.fov = S.fov; snd.car(c); last = performance.now(); go('hud'); hudReset(); playing = true; snd.quiet(false); snd.set(S.snd); wake(true); if (S.seen < 2) hint();
+  push(); const c = spec(); theme(c); $('#loadName').textContent = c.name; const bar = $('#loadBar'); bar.style.transform = 'scaleX(.02)'; go('load'); boot0.busy(1); studio.trim(); snd.start(); snd.set(S.snd); snd.quiet(true); await new Promise((r) => setTimeout(r, 60));
+  if (!game) { game = new Game(R, snd); game.onDone = result; game.onNote = note; } game.setQ(quality()); game.size(W, H); await game.load(c, color(), { road: S.road, time: S.time, wea: S.wea, mode: S.mode }, (p) => { bar.style.transform = `scaleX(${p})`; }); game.km = 1200 + CARS.indexOf(c) * 3711 + (S.km[c.id] || 0); game.view = S.view; game.fov = S.fov; snd.car(c); last = performance.now(); go('hud'); hudReset(); playing = true; setTimeout(() => boot0.busy(0), 4000); snd.quiet(false); snd.set(S.snd); wake(true); if (S.seen < 2) hint();
 }
 function hudReset() { inp.clear(); $('#count').textContent = ''; $('#tip').hidden = true; $('#back').hidden = true; $('#stat').hidden = game.mode === 'free'; $('[data-act=auto]').hidden = game.mode === 'test'; tipT = 0; cnt = ''; auto(false); viewUI(); steerUI(); }
 function steerUI() { $('#arrows').hidden = S.steer !== 'button'; }
@@ -131,15 +134,20 @@ for (const d of $$('dialog')) d.addEventListener('pointerdown', (e) => { if (e.t
 document.addEventListener('visibilitychange', () => { if (document.hidden) { act.pause(); snd.quiet(true); } });
 let lock = null; async function wake(on) { try { if (on && navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!on && lock) { lock.release(); lock = null; } } catch (e) { lock = null; } }
 
+/* 그래픽이 끊기면 가볍게 바꿔서 한 번만 다시 연다. 되풀이하지 않는다 */
+let dead = false; function lost(e) { e.preventDefault(); if (dead) return; dead = true; playing = false; snd.quiet(true); if (!document.hidden) boot0.lower(); const go2 = () => { if (!boot0.again()) boot0.fail('3D 화면이 끊겼어요.<br>브라우저를 완전히 닫았다가 다시 열어 주세요.', '그래픽 끊김'); }; if (document.hidden) document.addEventListener('visibilitychange', () => setTimeout(go2, 300), { once: true }); else setTimeout(go2, 600); }
+
 /* 매 장면 */
-function frame(now) { requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, 0.3); last = now; if (document.hidden || !(dt > 0)) return; if (scr === 'garage') { studio.tick(Math.min(dt, 0.05), now / 1000); R.render(studio.scene, studio.cam); } else if (scr === 'hud') { if (playing) { control(dt); let d = Math.min(dt, 0.1); while (d > 0.0001) { const h = Math.min(d, 0.034); game.update(h); d -= h; } hud(dt); game.render(); measure(dt); } else gamepad(); } }
+function frame(now) { if (dead) return; requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, 0.3); last = now; if (document.hidden || !(dt > 0)) return; if (scr === 'garage') { studio.tick(Math.min(dt, 0.05), now / 1000); R.render(studio.scene, studio.cam); } else if (scr === 'hud') { if (playing) { control(dt); let d = Math.min(dt, 0.1); while (d > 0.0001) { const h = Math.min(d, 0.034); game.update(h); d -= h; } hud(dt); game.render(); measure(dt); } else gamepad(); } }
 
 async function boot() {
   mute(); theme(spec()); const L = (id, o, f) => $('#' + id).replaceChildren(...Object.entries(o).map(([k, v]) => { const b = document.createElement('button'); b.textContent = v.name || v; b.dataset.id = k; b.onclick = () => f(k); return b; }));
   L('names', Object.fromEntries(CARS.map((c) => [c.id, c.name])), (k) => pickCar(k)); L('roads', COURSES, (k) => { S.road = k; save(); roadUI(); }); L('times', TIMES, (k) => { S.time = k; save(); roadUI(); }); L('weas', WEATHERS, (k) => { S.wea = k; save(); roadUI(); }); L('modes', MODES, (k) => { S.mode = k; save(); roadUI(); });
   try { await Promise.race([Promise.all([document.fonts.load("400 40px 'Gasoek One'", '유성'), document.fonts.load('600 16px Pretendard', '유성')]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* 기본 글꼴로 */ }
-  const cv = $('#gl'); try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('#nogl').hidden = false; B.dataset.nogl = 1; return; }
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.info.autoReset = true; cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); }); studio = new Studio(R); garage(); last = performance.now(); requestAnimationFrame(frame); addEventListener('resize', size); addEventListener('orientationchange', () => { setTimeout(size, 80); setTimeout(size, 420); }); if (S.steer === 'tilt' && touch && !(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission)) tiltOn(); else if (S.steer === 'tilt') document.addEventListener('click', () => tiltOn(), { once: true });
+  const cv = $('#gl'); let why = ''; cv.addEventListener('webglcontextcreationerror', (e) => { why = e.statusMessage || ''; });
+  for (const o of [{ antialias: LITE < 1, powerPreference: 'high-performance' }, { antialias: false }]) { try { R = new THREE.WebGLRenderer({ canvas: cv, stencil: false, ...o }); break; } catch (e) { why = why || e.message; } }
+  if (!R) { boot0.lower(); boot0.fail(typeof WebGL2RenderingContext === 'undefined' ? '이 브라우저에는 3D 화면 기능이 없어요.<br>사파리나 크롬을 새 버전으로 올려 주세요.' : '3D 화면을 켜지 못했어요.<br>브라우저를 완전히 닫았다가 다시 열어 주세요.', why || '3D 화면 없음'); return; }
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.info.autoReset = true; cv.addEventListener('webglcontextlost', lost); studio = new Studio(R); studio.keep = LITE ? 1 : touch ? 2 : 4; garage(); last = performance.now(); studio.tick(0.02, 0); R.render(studio.scene, studio.cam); boot0.ok = true; boot0.busy(0); requestAnimationFrame(frame); addEventListener('resize', size); addEventListener('orientationchange', () => { setTimeout(size, 80); setTimeout(size, 420); }); if (S.steer === 'tilt' && touch && !(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission)) tiltOn(); else if (S.steer === 'tilt') document.addEventListener('click', () => tiltOn(), { once: true });
 }
-boot(); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+boot().catch((e) => boot0.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.', String(e && e.message).slice(0, 90))); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 window.__drive = { S, get game() { return game; } };

@@ -7,6 +7,8 @@ export function ctex(c, o = {}) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = o.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   t.anisotropy = o.aniso || 4; if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
+/* 그래픽 메모리로 올린 뒤에는 그림 원본을 비운다. 사파리는 캔버스에 쓸 수 있는 메모리가 적다 */
+export function once(t) { t.onUpdate = () => { const c = t.image; if (c && c.width > 1 && !once.keep) { t.onUpdate = null; c.width = c.height = 1; } }; return t; }
 function dtex(data, w, h, o = {}) {
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat); t.colorSpace = o.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = o.aniso || 8; t.needsUpdate = true; return t;

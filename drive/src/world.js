@@ -69,7 +69,7 @@ if(ad>EDGE+.01&&g<.005){ vec2 q=vec2(ad-EDGE,s); vec2 b=q/vec2(.3,.3); float row
 diffuseColor.rgb=asp;`;
 
 const BUILDF = /* glsl */`
-vec3 bn=abs(vBn); float u=bn.x>.5?vBp.z:vBp.x, v=vBp.y; float seed=vBi.w; float W=bn.x>.5?vBi.z:vBi.x, H=vBi.y;
+vec3 bn=abs(vBn); float u=bn.x>.5?vBp.z:vBp.x, v=vBp.y; float seed=floor(vBi.w*1024.+.5)/1024.; float W=floor((bn.x>.5?vBi.z:vBi.x)*32.+.5)/32., H=vBi.y;
 float st=floor(fract(seed*7.31)*4.); if(seed>=2.) st=4.;
 float fh=st==4.?2.9:3.5; float cw=st==0.?1.6:st==2.?2.4:st==4.?3.6:2.7;
 float n=max(floor(W/cw),1.); cw=W/n; vec2 id=vec2(floor((u+W*.5)/cw),floor(v/fh)); vec2 f=vec2(fract((u+W*.5)/cw)*cw,fract(v/fh)*fh);
@@ -179,8 +179,8 @@ export class World {
       rd: 1, ground: 1, key: 'land', frag: 'diffuseColor.rgb*=4.4; { float b=ns(vWp.xz*.35)*.5+ns(vWp.xz*1.7)*.3+ns(vWp.xz*.06)*.4; diffuseColor.rgb*=.62+b*.72; } diffuseColor.rgb*=1.-uWet*.3; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),uSnow*smoothstep(.45,.8,normalize(vWn).y)*.95);',
     });
     if (!this.bMat) this.bMat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 }), {
-      key: 'bld', vHead: 'attribute vec4 iB; flat varying vec4 vBi; varying vec3 vBp,vBn;', vert: 'vBi=iB; vBp=position*vec3(iB.x,iB.y,iB.z); vBn=normal;', uniforms: { uB: this.uB },
-      fHead: this.head + 'flat varying vec4 vBi; varying vec3 vBp,vBn; uniform vec3 uB;', frag: BUILDF, rough: 'roughnessFactor=gRough;', emis: 'totalEmissiveRadiance+=gEm;',
+      key: 'bld', vHead: 'attribute vec4 iB; varying vec4 vBi; varying vec3 vBp,vBn;', vert: 'vBi=iB; vBp=position*vec3(iB.x,iB.y,iB.z); vBn=normal;', uniforms: { uB: this.uB },
+      fHead: this.head + 'varying vec4 vBi; varying vec3 vBp,vBn; uniform vec3 uB;', frag: BUILDF, rough: 'roughnessFactor=gRough;', emis: 'totalEmissiveRadiance+=gEm;',
     });
     if (!this.sea) {
       this.seaMat = new THREE.ShaderMaterial({
@@ -232,7 +232,7 @@ export class World {
   inst(c, geo, mat, list, o = {}) {
     if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length), d = this.dummy, rd = new Float32Array(list.length * 4), ib = o.b ? new Float32Array(list.length * 4) : null;
     list.forEach((e, i) => { d.position.set(e.x - c.o.x, e.y - c.o.y, e.z - c.o.z); d.rotation.set(e.rx || 0, e.ry || 0, e.rz || 0, 'YXZ'); if (e.sc) d.scale.set(e.sc[0], e.sc[1], e.sc[2]); else d.scale.setScalar(e.s || 1); d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (e.c) m.setColorAt(i, _c.setRGB(e.c[0], e.c[1], e.c[2])); rd.set([e.d || 0, e.ls || 0, e.h || 0, e.t || 0], i * 4); if (ib) ib.set(e.b, i * 4); });
-    const g = new THREE.BufferGeometry(); g.userData.part = 1; g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setAttribute('iRd', new THREE.InstancedBufferAttribute(rd, 4)); if (ib) g.setAttribute('iB', new THREE.InstancedBufferAttribute(ib, 4));
+    const g = new THREE.BufferGeometry(); g.userData.part = 1; g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setAttribute('iRd', new THREE.InstancedBufferAttribute(rd, 4)); if (ib) for (let i = 0; i < ib.length; i++) ib[i] = i % 4 === 3 ? Math.round(ib[i] * 1024) / 1024 : Math.round(ib[i] * 32) / 32; if (ib) g.setAttribute('iB', new THREE.InstancedBufferAttribute(ib, 4));
     m.geometry = g; m.position.copy(c.o); m.castShadow = !!o.cast; m.receiveShadow = o.recv !== false; c.g.add(m); return m;
   }
   *build(c) {

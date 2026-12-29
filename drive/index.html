@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=1.0.1">
+<link rel="stylesheet" href="./style.css?v=1.0.2">
 </head>
 <body data-screen="boot">
 <canvas id="gl" aria-label="운전 화면"></canvas>
@@ -59,7 +59,24 @@
 <dialog id="pause" aria-label="잠깐 멈춤"><h2 tabindex="-1" autofocus>잠깐 멈춤</h2><button class="go" data-act="resume">계속 달리기</button><button data-act="again">처음부터</button><button data-act="settings">설정</button><button data-act="roads">다른 길</button><button data-act="garage">차고로</button></dialog>
 <dialog id="result" aria-label="결과"><h2 tabindex="-1" autofocus></h2><div class="body"></div><div class="btns"><button class="go" data-act="again">한 번 더</button><button data-act="roads">다른 길</button><button data-act="garage">다른 차</button></div></dialog>
 <dialog id="settings" aria-label="설정"><header><h2 tabindex="-1" autofocus>설정</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
-<div id="nogl" hidden><b>운전석</b><p>이 브라우저에서는 3D 화면을 켤 수 없어요.<br>사파리나 크롬 새 버전으로 열어 주세요.</p></div>
-<script type="module" src="./app.js?v=1.0.1"></script>
+<div id="nogl" hidden><b>운전석</b><p></p><button type="button">다시 열기</button><small></small></div>
+<script>
+/* 시작이 어디서 멈췄는지 적어 두고, 지난번에 멈췄으면 가볍게 연다. 옛 브라우저도 읽게 옛 문법으로 쓴다 */
+(function(){var K='unjeonseok.boot',b={},q=window.__boot={ok:false},P=document.getElementById('nogl');
+function put(){try{localStorage.setItem(K,JSON.stringify(b))}catch(e){}}
+try{b=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+q.lite=Math.min(2,(b.lite||0)+(b.busy?1:0));b.lite=q.lite;b.busy=1;put();
+q.busy=function(v){b.busy=v?1:0;put()};q.lower=function(){b.lite=Math.min(2,q.lite+1);b.busy=0;put()};q.reset=function(){b.lite=0;b.busy=0;put()};
+q.again=function(){var n=Date.now();if(b.t&&n-b.t<30000)return false;b.t=n;put();location.reload();return true};
+q.fail=function(text,why){if(q.dead)return;q.dead=true;b.busy=0;put();P.hidden=false;document.body.setAttribute('data-nogl','1');P.getElementsByTagName('p')[0].innerHTML=text;var v=/OS (\d+[_.]\d+)/.exec(navigator.userAgent);P.getElementsByTagName('small')[0].textContent=(why||'')+(v?' / iOS '+v[1].replace('_','.'):'')};
+P.getElementsByTagName('button')[0].onclick=function(){location.reload()};
+window.addEventListener('error',function(e){if(!q.ok)q.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.',String(e.message||'파일을 못 받음').slice(0,90))},true);
+window.addEventListener('unhandledrejection',function(e){if(!q.ok)q.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.',String(e.reason&&e.reason.message||e.reason).slice(0,90))});
+window.addEventListener('pagehide',function(){b.busy=0;put()});
+setTimeout(function(){if(!q.ok)q.fail('여는 데 너무 오래 걸려요.<br>연결을 확인하고 다시 열어 주세요.','시간 초과')},45000);
+})();
+</script>
+<script nomodule>__boot.fail('사파리 버전이 낮아서 열 수 없어요.<br>아이폰 설정에서 업데이트한 뒤 열어 주세요.','옛 브라우저')</script>
+<script type="module" src="./app.js?v=1.0.2"></script>
 </body>
 </html>

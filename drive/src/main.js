@@ -10,7 +10,7 @@ import { clamp, damp } from './util.js';
 
 for (const c of CARS) c.cab = CABS[c.id];
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], B = document.body, KEY = 'unjeonseok.v1';
-const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1 && !matchMedia('(pointer: fine)').matches;
+const touch = /[?&]touch\b/.test(location.search) || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && !matchMedia('(pointer: fine)').matches);
 
 /* 저장 */
 const S = Object.assign({ car: 'yuseong', color: {}, road: 'coast', time: 'dusk', wea: 'clear', mode: 'free', view: 'seat', steer: 'drag', fov: 1, pic: 'auto', vol: 0.9, snd: true, help: true, best: {}, lab: {}, seen: 0, km: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
@@ -106,7 +106,7 @@ addEventListener('keydown', (e) => {
   if (scr === 'garage') { if (c === 'ArrowLeft') stepCar(-1); else if (c === 'ArrowRight') stepCar(1); else if (c === 'Enter' && e.target === B) roads(); return; }
   if (scr === 'road') { const L = Object.keys(COURSES), i = L.indexOf(S.road); if (c === 'Escape') garage(); else if (c === 'ArrowDown' || c === 'ArrowUp') { S.road = L[(i + (c === 'ArrowDown' ? 1 : -1) + L.length) % L.length]; save(); roadUI(); e.preventDefault(); } else if (c === 'Enter' && e.target === B) drive(); return; }
   if (scr !== 'hud') return; idle = 0; useKeys(true); if (MAP[c]) { e.preventDefault(); if (c === 'Space' && document.activeElement !== B) document.activeElement.blur(); K[MAP[c]] = 1; if (game.auto && !e.repeat) auto(false); return; } if (e.repeat) return;
-  if (c === 'KeyC') act.view(); else if (c === 'KeyP') act.auto(); else if (c === 'KeyH') snd.hit('horn'); else if (c === 'KeyR') act.rescue(); else if (c === 'Escape') act.pause(); else if (c === 'KeyQ') game.blink = game.blink === -1 ? 0 : -1; else if (c === 'KeyE') game.blink = game.blink === 1 ? 0 : 1; else if (c === 'KeyM') act.sound();
+  if (c === 'KeyC') act.view(); else if (c === 'KeyP') act.auto(); else if (c === 'KeyH') snd.hit('horn'); else if (c === 'KeyR') act.rescue(); else if (c === 'Escape') { e.preventDefault(); act.pause(); } else if (c === 'KeyQ') game.blink = game.blink === -1 ? 0 : -1; else if (c === 'KeyE') game.blink = game.blink === 1 ? 0 : 1; else if (c === 'KeyM') act.sound();
 });
 addEventListener('keyup', (e) => { if (MAP[e.code]) K[MAP[e.code]] = 0; });
 addEventListener('blur', () => { if (scr === 'hud') inp.clear(); });
@@ -117,15 +117,16 @@ function control(dt) {
 }
 
 /* 단추 */
+let pausedAt = 0;
 const act = {
   prev: () => stepCar(-1), next: () => stepCar(1), road: roads, roads: () => { game && leave(); roads(); }, garage: () => { if (scr === 'hud') leave(); garage(); }, start: () => drive(), again: () => drive(true),
   sound() { S.snd = !S.snd; if (S.snd && S.vol < 0.05) S.vol = snd.vol = 0.9; snd.start(); snd.set(S.snd); if (!playing) snd.quiet(true); mute(); save(); }, settings, close: () => $('#settings').close(),
-  pause() { if (scr !== 'hud' || !playing || game.run.state === 'done') return; playing = false; snd.quiet(true); inp.clear(); wake(false); $('#pause').showModal(); }, resume() { if ($('#pause').open) $('#pause').close(); if (scr !== 'hud') return; snd.start(); snd.quiet(false); last = performance.now(); playing = true; wake(true); },
+  pause() { if (scr !== 'hud' || !playing || game.run.state === 'done') return; playing = false; pausedAt = performance.now(); snd.quiet(true); inp.clear(); wake(false); $('#pause').showModal(); }, resume() { if ($('#pause').open) $('#pause').close(); if (scr !== 'hud') return; snd.start(); snd.quiet(false); last = performance.now(); playing = true; wake(true); },
   view() { game.view = S.view = VIEWS[(VIEWS.indexOf(game.view) + 1) % VIEWS.length]; save(); viewUI(); }, auto() { if (game.mode === 'test') { note('시험장에서는 직접 운전해요'); return; } auto(!game.auto); }, rescue() { game.rescue(); $('#back').hidden = true; },
 };
 function leave() { if (game && game.c && game.run && game.run.state !== 'done') { S.km[game.spec.id] = (S.km[game.spec.id] || 0) + game.c.dist / 1000; save(); } }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { idle = 0; act[b.dataset.act](); if (scr === 'hud' && e.detail) b.blur(); } });
-$('#pause').addEventListener('cancel', (e) => { e.preventDefault(); act.resume(); }); $('#result').addEventListener('cancel', (e) => e.preventDefault());
+$('#pause').addEventListener('cancel', (e) => { e.preventDefault(); if (performance.now() - pausedAt > 300) act.resume(); }); $('#result').addEventListener('cancel', (e) => e.preventDefault());
 for (const d of $$('dialog')) d.addEventListener('pointerdown', (e) => { if (e.target !== d || d.id === 'result') return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { if (d.id === 'pause') act.resume(); else d.close(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { act.pause(); snd.quiet(true); } });
 let lock = null; async function wake(on) { try { if (on && navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!on && lock) { lock.release(); lock = null; } } catch (e) { lock = null; } }

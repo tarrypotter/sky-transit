@@ -12,7 +12,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scr{position:absolute;inset:0}
 .top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;padding:calc(var(--t) + 10px) calc(var(--r) + 12px) 0 calc(var(--l) + 20px)}
-.brand{font:400 21px/1 'Gasoek One',sans-serif;margin-right:auto;color:var(--ink);letter-spacing:0}
+.brand{font:400 24px/1 'Gasoek One',sans-serif;margin-right:auto;color:var(--ink);letter-spacing:0}
 .ic{width:46px;height:46px;display:grid;place-items:center;color:var(--ink)}
 .ic .off{display:none}.mute .ic .on{display:none}.mute .ic .off{display:inline}
 
@@ -25,8 +25,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #panel{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:var(--on);padding:0 calc(var(--r) + 20px) calc(var(--b) + 18px) calc(var(--l) + 20px);display:grid;gap:14px;transition:background-color .35s,color .35s}
 #names{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--r)*-1 - 20px) 0 calc(var(--l)*-1 - 20px);padding:0 calc(var(--r) + 10px) 0 calc(var(--l) + 10px);touch-action:pan-x;border-bottom:2px solid color-mix(in srgb,var(--on) 22%,transparent)}
 #names::-webkit-scrollbar{display:none}
-#names button{flex:none;font:400 18px/1 'Gasoek One',sans-serif;padding:16px 10px 14px;position:relative;opacity:.62;letter-spacing:0}
-#names button[aria-current=true]{opacity:1}
+#names button{flex:none;font-size:17px;font-weight:700;line-height:1;padding:17px 10px 15px;position:relative;opacity:.68}
+#names button[aria-current=true]{opacity:1;font-weight:900}
 #names button[aria-current=true]::after{content:'';position:absolute;left:8px;right:8px;bottom:-2px;height:5px;background:var(--on)}
 .about h2{font-size:21px;font-weight:800;line-height:1.25}
 .about p{font-size:15px;margin-top:3px;min-height:2.9em;max-width:34em}
@@ -38,10 +38,10 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .go:active{transform:translateY(1px)}
 
 /* 길 고르기 */
-#road{background:#111;overflow:hidden}
-#photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+#road{background:#0b0d0f;overflow:hidden}
+#photo img{position:absolute;left:0;top:0;width:100%;height:64%;object-fit:cover;opacity:0;transition:opacity .45s}
 #photo img.show{opacity:1}
-#photo::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,10,12,.93) 0 42%,rgba(8,10,12,.5) 66%,rgba(8,10,12,0) 84%)}
+#photo::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b0d0f 0 37%,rgba(11,13,15,.72) 50%,rgba(11,13,15,.06) 74%)}
 #road .ic{color:#fff;margin-left:-8px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .pick{position:absolute;left:calc(var(--l) + 20px);right:calc(var(--r) + 20px);bottom:calc(var(--b) + 18px);display:grid;gap:18px;max-height:calc(100% - var(--t) - var(--b) - 70px);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
 #roads{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
@@ -93,7 +93,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #hint p{position:absolute;background:rgba(10,12,14,.72);padding:9px 14px;border-radius:4px}
 #hint .h1{left:calc(var(--l) + 20px);bottom:calc(var(--b) + 60px)}
 #hint .h2{right:calc(var(--r) + 16px);bottom:calc(var(--b) + 152px)}
-#hint .h3{left:50%;bottom:calc(var(--b) + 28px);transform:translateX(-50%);white-space:nowrap}
+#hint .h3{left:50%;bottom:calc(var(--b) + 104px);transform:translateX(-50%);white-space:nowrap}
 .idle .hb:not([aria-pressed=true]){opacity:.55}
 
 dialog{position:fixed;margin:auto;inset:0;border:0;color:#16181a;background:#f4f1ea;padding:24px;border-radius:6px;width:min(400px,calc(100vw - 32px - var(--l) - var(--r)));max-height:calc(100dvh - 24px - var(--t) - var(--b));height:fit-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
@@ -132,7 +132,7 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
   #names{grid-column:1/-1;margin:0 calc(var(--r)*-1 - 28px) 0 calc(var(--l)*-1 - 28px);padding:0 calc(var(--r) + 18px) 0 calc(var(--l) + 18px)}
   .about p{min-height:0}
   .top{padding-left:calc(var(--l) + 28px);padding-right:calc(var(--r) + 20px)}
-  #photo::after{background:linear-gradient(90deg,rgba(8,10,12,.86) 0,rgba(8,10,12,.62) 34%,rgba(8,10,12,.12) 66%),linear-gradient(0deg,rgba(8,10,12,.82),rgba(8,10,12,0) 62%)}
+  #photo img{height:100%}#photo::after{background:linear-gradient(90deg,rgba(8,10,12,.74) 0,rgba(8,10,12,.4) 30%,rgba(8,10,12,0) 55%),radial-gradient(120% 90% at 100% 100%,rgba(8,10,12,.88) 0 36%,rgba(8,10,12,0) 78%)}
   .pick{top:calc(var(--t) + 62px);left:calc(var(--l) + 28px);right:calc(var(--r) + 28px);grid-template-columns:minmax(0,1fr) minmax(280px,380px);align-items:end;max-height:none}
   #roads{grid-template-columns:1fr;align-self:end;justify-items:start}
   #roads button{font-size:clamp(25px,8.6vh,74px);padding:.13em 0}

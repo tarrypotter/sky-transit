@@ -151,7 +151,7 @@ for (const q of PROFS) q.half = q.lanes * q.laneW + q.median / 2;
 const GD = [-520, -300, -160, -80, -35, 35, 80, 160, 300, 520];
 export class RealRoad {
   constructor(map) {
-    this.map = map; this.id = 'real'; this.end = map.len - 30; const N = Math.floor(map.len / DS) + 40, cum = (a) => { let v = 0; return a.map((q) => (v += q)); }, h = cum(map.h), y = cum(map.y), cub = (A, i, t) => { const n = A.length - 1, a = A[clamp(i - 1, 0, n)], b = A[clamp(i, 0, n)], c = A[clamp(i + 1, 0, n)], d = A[clamp(i + 2, 0, n)]; return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); };
+    this.map = map; this.id = 'real'; this.end = map.goal ? (map.p.length - 2) * CHUNK + 40 : map.len - 30; const N = Math.floor(map.len / DS) + 40, cum = (a) => { let v = 0; return a.map((q) => (v += q)); }, h = cum(map.h), y = cum(map.y), cub = (A, i, t) => { const n = A.length - 1, a = A[clamp(i - 1, 0, n)], b = A[clamp(i, 0, n)], c = A[clamp(i + 1, 0, n)], d = A[clamp(i + 2, 0, n)]; return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); };
     this.X = new Float32Array(N); this.Y = new Float32Array(N); this.Z = new Float32Array(N); this.T = new Float32Array(N); this.K = new Float32Array(N); this.G = new Float32Array(N); let x = 0, z = 0; for (let i = 0; i < N; i++) { const f = i / 4, a = Math.floor(f), g = i / 8, b = Math.floor(g); this.T[i] = cub(h, a, f - a) / 1000; this.Y[i] = cub(y, b, g - b) / 10; }
     for (let i = 0; i < N; i++) { const n = Math.min(i + 1, N - 1), p = Math.max(i - 1, 0); this.K[i] = (this.T[n] - this.T[p]) / ((n - p) * DS); this.G[i] = (this.Y[n] - this.Y[p]) / ((n - p) * DS); this.X[i] = x; this.Z[i] = z; const m = (this.T[i] + this.T[n]) / 2; x += Math.sin(m) * DS; z -= Math.cos(m) * DS; }
     this.zones = map.z.map(([type, s0, s1]) => ({ type, s0, s1, dir: 0 })); this.xs = new Set(map.x); this.wet = new Set(map.w); this.bi = []; let q = 0; for (const n of map.c) { this.bi.push(q); q += n; } this.bi.push(q); const raw = atob(map.b), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i); this.B = new Int16Array(u8.buffer); this.c = this.prof(0); this.half = this.c.half;
@@ -162,6 +162,7 @@ export class RealRoad {
   name(s) { let n = ''; for (const [a, b] of this.map.r) { if (a > s) break; n = b; } return n; }
   next(s) { for (const [a, d, n] of this.map.t) if (a > s + 5) return { m: a - s, dir: d, name: n }; return null; }
   ground(s, d) { const G = this.map.g, k = clamp(s / CHUNK, 0, this.map.p.length - 0.001), i = Math.floor(k), t = k - i; const row = (r, j) => G[r * 10 + j] / 2, v = (j) => lerp(row(i, j), row(i + 1, j), t); if (d <= GD[0]) return v(0); if (d >= GD[9]) return v(9); let j = 0; while (GD[j + 1] < d) j++; return lerp(v(j), v(j + 1), smooth(GD[j], GD[j + 1], d)); }
+  clear(k) { const n = this.map.p.length; return !!this.map.goal && k >= n - 4 && k <= n - 2; } // 도착하는 곳 앞은 가리는 것 없이
   side(k, sd) { return this.map.u[clamp(k, 0, this.map.p.length - 1) * 2 + (sd > 0 ? 1 : 0)]; }
   bridgeDepth() { return 8; }
 }

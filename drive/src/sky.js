@@ -44,7 +44,7 @@ void main(){
   c+=glow*(pow(sd,8.)*.55*low+pow(sd,48.)*.5);
   if(stars>0.&&y>0.){ vec2 q=d.xz/(1.+y)*190.; vec2 id=floor(q); float r=h1(id); vec2 f=fract(q)-.5-(vec2(h1(id+3.1),h1(id+7.7))-.5)*.7; float st=smoothstep(.13,.0,length(f))*step(.93,r)*(.35+.65*h1(id+1.7)); c+=st*stars*vec3(.8,.88,1.)*smoothstep(.02,.35,y)*.75; }
   // 해나 달
-  c+=sunC*sunDisk*smoothstep(.99965,.9998,sd);
+  c+=sunC*sunDisk*smoothstep(.99955,.99995,sd);
   // 구름
   if(y>.005){ vec2 q=d.xz/(y+.09)*1.05; q+=uTime*.0016; float m=fb(q*.9+fb(q*.6)*.8);
     float den=smoothstep(1.-cloud,1.-cloud+.34,m+.06)*smoothstep(.01,.16,y);
@@ -62,6 +62,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 export class Sky {
   constructor(renderer) {
     this.renderer = renderer;
@@ -122,9 +123,12 @@ export class Sky {
     if (old) old.dispose();
     this.envI = k;
   }
-  follow(p, snap = 1) {
-    this.mesh.position.copy(p);
+  follow(eye, p = eye) {
+    this.mesh.position.copy(eye);
     const d = U.uSun.value;
+    if (this.sun.castShadow) { // 그림자가 떨리지 않게 격자에 맞춘다
+      const c = this.sun.shadow.camera, st = (c.right - c.left) / this.sun.shadow.mapSize.x, r = _a.set(0, 1, 0).cross(d).normalize(), u = _b.crossVectors(d, r), x = Math.round(p.dot(r) / st) * st, y = Math.round(p.dot(u) / st) * st, z = p.dot(d); p = _c.set(0, 0, 0).addScaledVector(r, x).addScaledVector(u, y).addScaledVector(d, z);
+    }
     this.sun.position.set(p.x + d.x * 80, p.y + d.y * 80, p.z + d.z * 80);
     this.sun.target.position.copy(p); this.sun.target.updateMatrixWorld();
   }

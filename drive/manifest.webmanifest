@@ -1,0 +1,20 @@
+{
+  "id": "/sky-transit/drive/",
+  "name": "운전석",
+  "short_name": "운전석",
+  "description": "운전석에 앉아 달리는 1인칭 3D 운전 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0e4a4f",
+  "theme_color": "#0e4a4f",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

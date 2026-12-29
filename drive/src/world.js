@@ -121,7 +121,7 @@ export class World {
     this.pointMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: this.tx.glow }, k: { value: 400 }, uFogD: U.uFogD, gain: { value: 1 } },
       vertexShader: 'attribute vec4 aC; varying vec3 vC; uniform float k,uFogD; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; float d=-m.z; vC=aC.rgb*exp(-pow(d*uFogD*.8,1.35)); gl_PointSize=clamp(aC.a*k/max(d,.5),1.5,220.); }',
-      fragmentShader: 'uniform sampler2D map; uniform float gain; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).r; gl_FragColor=vec4(vC*a*gain,1.);\n#include <colorspace_fragment>\n}',
+      fragmentShader: 'uniform sampler2D map; uniform float gain; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; a*=a; gl_FragColor=vec4(vC*a*gain,1.);\n#include <colorspace_fragment>\n}',
     });
     this.portalMat = this.conc;
     this.buildSigns();
@@ -354,7 +354,7 @@ export class World {
     const cell = (i, j, w = 1, h = 1) => [(i * 128 + 1) / 1024, 1 - ((j + h) * 128 - 1) / 512, ((i + w) * 128 - 1) / 1024, 1 - (j * 128 + 1) / 512];
     const pole = (i, d, h, w = 0.08, col = [0.55, 0.57, 0.58]) => cyl.push({ ...W(pt(i, d, -0.4)), sc: [w, h + 0.4, w], c: col, d, ls: i * DS, h: 2 });
     if (id === 'city') {
-      for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const ls = k * 32 + (sd < 0 ? 16 : 0), i = ls / DS, d = sd * (E + 0.55); pole(i, d, 8.7, 0.16, [0.22, 0.24, 0.26]); const p = pt(i, sd * (E - 0.55), 8.65); box.push({ ...W(p), sc: [2.3, 0.09, 0.1], ry: -P[i].th, c: [0.22, 0.24, 0.26] }, { ...W(pt(i, sd * (E - 1.1), 8.56)), sc: [0.95, 0.1, 0.3], ry: -P[i].th, c: [0.5, 0.5, 0.5] }); const q = pt(i, sd * (E - 1.1), 8.5); c.pts.push([...q, 1.9, 1.35, 0.8, 1.0]); }
+      for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const ls = k * 32 + (sd < 0 ? 16 : 0), i = ls / DS, d = sd * (E + 0.55); pole(i, d, 8.7, 0.16, [0.22, 0.24, 0.26]); const p = pt(i, sd * (E - 0.55), 8.65); box.push({ ...W(p), sc: [2.3, 0.09, 0.1], ry: -P[i].th, c: [0.22, 0.24, 0.26] }, { ...W(pt(i, sd * (E - 1.1), 8.56)), sc: [0.95, 0.1, 0.3], ry: -P[i].th, c: [0.5, 0.5, 0.5] }); const q = pt(i, sd * (E - 1.1), 8.5); c.pts.push([...q, 2.6, 1.9, 1.15, 2.2]); }
       if (cross) { c.sig = []; for (const dir of [1, -1]) { const i = dir > 0 ? 31 : 17, d0 = dir * (E + 0.6); pole(i, d0, 6.2, 0.2, [0.75, 0.72, 0.2].map((v) => v * 0.5)); const len = 6.6; box.push({ ...W(pt(i, d0 - dir * len / 2, 5.95)), sc: [len, 0.13, 0.13], ry: -P[i].th, c: [0.4, 0.4, 0.38] }); for (const off of [2.6, 5.8]) { box.push({ ...W(pt(i, d0 - dir * off, 5.55)), sc: [1.5, 0.44, 0.24], ry: -P[i].th, c: [0.05, 0.05, 0.055] }); const b = c.pts.length; for (let q = 0; q < 3; q++) { const p = pt(i, d0 - dir * off + dir * (q - 1) * -0.46 * -1, 5.77); c.pts.push([p[0] - Math.sin(P[i].th) * dir * 0.16, p[1], p[2] + Math.cos(P[i].th) * dir * 0.16, 0, 0, 0, 0.9]); } c.sig.push(b); } } }
     } else if (id !== 'track' && id !== 'forest') {
       const lim = { coast: 2, pass: 1, highway: 3 }[id]; if (c.k % 9 === 2 && !R.zone(s0 + 20, 'tunnel')) { pole(10, E + 0.5, 2.6); sign(10, E + 0.5, 2.6, 0.75, 0.75, cell(lim, 0)); }
@@ -372,7 +372,7 @@ export class World {
   /* 신호등: 큰길 녹색 16초, 노랑 3초, 빨강 11초 */
   signal(k, t) { const p = (t + k * 7.3) % 30; return p < 16 ? 'g' : p < 19 ? 'y' : 'r'; }
   signals(t) {
-    if (this.id !== 'city') return; for (const [k, c] of this.chunks) { if (!c.sig || !c.points) continue; const st = this.signal(k, t); if (c.sigNow === st) continue; c.sigNow = st; const a = c.points.geometry.attributes.aC; const col = [st === 'r' ? [2.6, 0.12, 0.06] : [0.05, 0, 0], st === 'y' ? [2.4, 1.3, 0.1] : [0.04, 0.02, 0], st === 'g' ? [0.1, 2.2, 1.1] : [0, 0.03, 0.01]]; for (const b of c.sig) for (let i = 0; i < 3; i++) { a.setXYZ(b + i, ...col[i]); a.setW(b + i, st === 'ryg'[i] ? 1.15 : 0.4); } a.needsUpdate = true; }
+    if (this.id !== 'city') return; for (const [k, c] of this.chunks) { if (!c.sig || !c.points) continue; const st = this.signal(k, t); if (c.sigNow === st) continue; c.sigNow = st; const a = c.points.geometry.attributes.aC; const col = [st === 'r' ? [2.6, 0.12, 0.06] : [0.05, 0, 0], st === 'y' ? [2.4, 1.3, 0.1] : [0.04, 0.02, 0], st === 'g' ? [0.1, 2.2, 1.1] : [0, 0.03, 0.01]]; for (const b of c.sig) for (let i = 0; i < 3; i++) { a.setXYZ(b + i, ...col[i]); a.setW(b + i, st === 'ryg'[i] ? 0.95 : 0.4); } a.needsUpdate = true; }
   }
   /* 운전석을 비추는 가까운 등 네 개 */
   lamps(s, dt) {

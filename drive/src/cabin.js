@@ -108,8 +108,8 @@ export function buildCabin(spec, mirrorTex) {
 }
 /* 매 프레임: 핸들, 손, 바늘, 화면 */
 export function tickCabin(root, s, night) {
-  const c = root.userData.st; c.spin.rotation.z = -s.wheel; const ha = clamp(s.wheel, -1.7, 1.7); c.handG.rotation.z = -ha; c.tiltG.updateMatrix(); c.handG.updateMatrix();
-  for (const h of c.H) { h.h.updateMatrix(); const w = c.v1.copy(h.wrist).applyMatrix4(h.h.matrix).applyMatrix4(c.handG.matrix).applyMatrix4(c.tiltG.matrix); const e = c.v2.set(c.E.x + h.s * (0.33 - Math.sin(ha) * h.s * 0.05), c.E.y - 0.66 + Math.sin(ha) * h.s * -0.1, c.E.z - 0.08); h.sl.position.copy(w); h.sl.lookAt(e); }
+  const c = root.userData.st; c.spin.rotation.z = -s.wheel; const ha = clamp(s.wheel, -0.72, 0.72); c.handG.rotation.z = -ha; c.tiltG.updateMatrix(); c.handG.updateMatrix();
+  for (const h of c.H) { h.h.updateMatrix(); const w = c.v1.copy(h.wrist).applyMatrix4(h.h.matrix).applyMatrix4(c.handG.matrix).applyMatrix4(c.tiltG.matrix); const e = c.v2.set(c.E.x + h.s * 0.34, c.E.y - 0.70, c.E.z - 0.06); h.sl.position.copy(w); h.sl.lookAt(e); }
   for (const n of c.needles) { const v = n.src === 'rpm' ? s.rpm : n.src === 'spd' ? s.kmh : n.src === 'fuel' ? s.soc : n.src === 'temp' ? 55 : n.src === 'g' ? 50 + s.roll * 900 : n.src === 'kw' ? 30 + clamp(s.kwF, -0.35, 1) * 100 : n.src === 'boost' ? s.boost * 100 : 0; n.m.rotation.z = -needleAngle(v, n.max); }
   const k = lerp(1.0, 0.78, night); for (const m of c.dayMats) m.color.setScalar(k); if (c.face) c.face.color.setScalar(lerp(s.lit, 0.95, night)); c.amb.color.copy(c.ambCol).multiplyScalar(lerp(0.12, 0.95, night));
   let bi = -1, bo = 1; c.dyn.forEach((d, i) => { const o = (s.t - c.last[i]) * d.hz; if (o >= bo) { bo = o; bi = i; } }); if (bi >= 0) { const d = c.dyn[bi]; c.last[bi] = s.t; d.f(d.x, d.w, d.h, d.ex ? { ...s, ...d.ex } : s); d.t.needsUpdate = true; }

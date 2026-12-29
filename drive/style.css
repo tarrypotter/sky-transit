@@ -1,0 +1,168 @@
+@font-face{font-family:'Gasoek One';src:url(./fonts/title.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Gasoek One';src:url(./fonts/title-n.woff2) format('woff2');font-display:block;unicode-range:U+30-39}
+@font-face{font-family:Pretendard;src:url(./fonts/text.woff2) format('woff2');font-weight:400 900;font-display:swap}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--wall:#0e4a4f;--ink:#ff6a3d;--on:#06282b;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--wall);color:#fff;font:600 16px/1.45 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;word-break:keep-all}
+body{position:fixed;inset:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;letter-spacing:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scr{position:absolute;inset:0}
+.top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;padding:calc(var(--t) + 10px) calc(var(--r) + 12px) 0 calc(var(--l) + 20px)}
+.brand{font:400 21px/1 'Gasoek One',sans-serif;margin-right:auto;color:var(--ink);letter-spacing:0}
+.ic{width:46px;height:46px;display:grid;place-items:center;color:var(--ink)}
+.ic .off{display:none}.mute .ic .on{display:none}.mute .ic .off{display:inline}
+
+/* 차고 */
+#stage{position:absolute;inset:0 0 var(--ph,280px);cursor:grab;touch-action:none}
+#stage:active{cursor:grabbing}
+.arrow{position:absolute;top:58%;width:56px;height:72px;margin-top:-36px;display:grid;place-items:center;color:var(--ink)}
+.arrow svg{width:32px;height:32px;stroke-width:2.6}
+.arrow:first-child{left:calc(var(--l) + 6px)}.arrow:last-child{right:calc(var(--r) + 6px)}
+#panel{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:var(--on);padding:0 calc(var(--r) + 20px) calc(var(--b) + 18px) calc(var(--l) + 20px);display:grid;gap:14px;transition:background-color .35s,color .35s}
+#names{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--r)*-1 - 20px) 0 calc(var(--l)*-1 - 20px);padding:0 calc(var(--r) + 10px) 0 calc(var(--l) + 10px);touch-action:pan-x;border-bottom:2px solid color-mix(in srgb,var(--on) 22%,transparent)}
+#names::-webkit-scrollbar{display:none}
+#names button{flex:none;font:400 18px/1 'Gasoek One',sans-serif;padding:16px 10px 14px;position:relative;opacity:.62;letter-spacing:0}
+#names button[aria-current=true]{opacity:1}
+#names button[aria-current=true]::after{content:'';position:absolute;left:8px;right:8px;bottom:-2px;height:5px;background:var(--on)}
+.about h2{font-size:21px;font-weight:800;line-height:1.25}
+.about p{font-size:15px;margin-top:3px;min-height:2.9em;max-width:34em}
+#colors{display:flex;gap:4px;margin-left:-6px}
+#colors button{width:46px;height:46px;padding:6px}
+#colors i{display:block;height:100%;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--on) 35%,transparent)}
+#colors [aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--on)}
+.go{background:var(--on);color:var(--ink);font-weight:800;font-size:18px;min-height:56px;padding:0 28px;border-radius:4px}
+.go:active{transform:translateY(1px)}
+
+/* 길 고르기 */
+#road{background:#111;overflow:hidden}
+#photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+#photo img.show{opacity:1}
+#photo::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,10,12,.93) 0 42%,rgba(8,10,12,.5) 66%,rgba(8,10,12,0) 84%)}
+#road .ic{color:#fff;margin-left:-8px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.pick{position:absolute;left:calc(var(--l) + 20px);right:calc(var(--r) + 20px);bottom:calc(var(--b) + 18px);display:grid;gap:18px;max-height:calc(100% - var(--t) - var(--b) - 70px);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
+#roads{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#roads button{font:400 clamp(27px,8.4vw,40px)/1 'Gasoek One',sans-serif;text-align:left;padding:10px 0;opacity:.55;letter-spacing:-.01em}
+#roads button[aria-current=true]{opacity:1;color:var(--pick,#ffd34d)}
+.opts{display:grid;gap:4px}
+.row{display:flex;flex-wrap:wrap;gap:0 4px;margin-left:-10px;min-height:44px}
+.row button{min-height:44px;padding:0 10px;opacity:.7;position:relative;font-size:16px}
+.row button[aria-pressed=true]{opacity:1;font-weight:800}
+.row button[aria-pressed=true]::after{content:'';position:absolute;left:10px;right:10px;bottom:7px;height:3px;background:var(--pick,#ffd34d)}
+#best{font-size:14px;min-height:1.45em;opacity:.86;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+#road .go{background:var(--pick,#ffd34d);color:#15130c}
+
+#load{background:var(--wall);display:grid;place-content:center;justify-items:center;gap:26px;z-index:5}
+#load b{font:400 clamp(64px,22vmin,150px)/1 'Gasoek One',sans-serif;color:var(--ink);letter-spacing:0}
+#load i{width:min(60vw,320px);height:5px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+#load s{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+
+/* 주행 */
+#pad{position:absolute;inset:0;touch-action:none}
+.hud-top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;padding:calc(var(--t) + 10px) calc(var(--r) + 14px) 0 calc(var(--l) + 14px);pointer-events:none;align-items:flex-start}
+.hb{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:rgba(10,12,14,.46);display:grid;place-items:center;flex:none;transition:opacity .5s,background-color .2s}
+.hb.wide{width:auto;padding:0 16px;border-radius:23px;font-size:15px;margin-left:auto}
+.hb[aria-pressed=true]{background:#fff;color:#111}
+#stat~.hb.wide{margin-left:0}#stat[hidden]~.hb.wide{margin-left:auto}
+#stat{flex:1;text-align:center;min-width:0;text-shadow:0 1px 6px rgba(0,0,0,.75);font-variant-numeric:tabular-nums}
+#stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+#stat span{font-size:14px;display:block}
+#stat i{display:block;height:4px;background:rgba(255,255,255,.35);margin:7px auto 0;max-width:260px}
+#stat s{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
+#count{position:absolute;left:0;right:0;top:20%;text-align:center;font:400 clamp(90px,28vmin,200px)/1 'Gasoek One',sans-serif;pointer-events:none;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+#count span{display:inline-block;animation:pop .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pop{0%{transform:scale(1.5);opacity:0}20%{opacity:1}100%{transform:scale(1);opacity:1}}
+#tip{position:absolute;left:50%;top:calc(var(--t) + 84px);transform:translateX(-50%);background:rgba(10,12,14,.72);padding:10px 18px;border-radius:4px;font-size:16px;text-align:center;max-width:80vw;pointer-events:none}
+#back{position:absolute;left:50%;top:34%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;min-height:52px;padding:0 24px;border-radius:4px;white-space:nowrap}
+#speed{position:absolute;left:50%;bottom:calc(var(--b) + 16px);transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#speed b{font-size:46px;font-weight:800;line-height:1;display:block;font-variant-numeric:tabular-nums}
+#speed span{font-size:13px}
+#pedals{position:absolute;right:calc(var(--r) + 16px);bottom:calc(var(--b) + 16px);display:flex;align-items:flex-end;gap:14px}
+#pedals button,#arrows button{touch-action:none;background:rgba(16,18,20,.42);border:2px solid rgba(255,255,255,.62);border-radius:12px;transition:transform .08s,background-color .08s;transform-origin:50% 100%}
+.p-b{width:88px;height:74px}.p-g{width:68px;height:124px}
+#pedals i{display:block;margin:14px 13px;height:calc(100% - 28px);background:repeating-linear-gradient(0deg,rgba(255,255,255,.72) 0 4px,transparent 4px 13px)}
+#pedals .down,#arrows .down{background:rgba(255,255,255,.34);transform:perspective(200px) rotateX(16deg) scale(.96)}
+#arrows{position:absolute;left:calc(var(--l) + 16px);bottom:calc(var(--b) + 16px);display:flex;gap:12px}
+#arrows button{width:84px;height:84px;display:grid;place-items:center}
+#arrows svg{width:36px;height:36px}
+.keys #pedals,.keys #arrows{display:none}
+#hint{position:absolute;inset:0;pointer-events:none;transition:opacity .5s;font-size:15px;text-align:center}
+#hint p{position:absolute;background:rgba(10,12,14,.72);padding:9px 14px;border-radius:4px}
+#hint .h1{left:calc(var(--l) + 20px);bottom:calc(var(--b) + 60px)}
+#hint .h2{right:calc(var(--r) + 16px);bottom:calc(var(--b) + 152px)}
+#hint .h3{left:50%;bottom:calc(var(--b) + 28px);transform:translateX(-50%);white-space:nowrap}
+.idle .hb:not([aria-pressed=true]){opacity:.55}
+
+dialog{position:fixed;margin:auto;inset:0;border:0;color:#16181a;background:#f4f1ea;padding:24px;border-radius:6px;width:min(400px,calc(100vw - 32px - var(--l) - var(--r)));max-height:calc(100dvh - 24px - var(--t) - var(--b));height:fit-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
+dialog::backdrop{background:rgba(6,8,10,.55)}
+dialog h2{font:400 26px/1.15 'Gasoek One',sans-serif;letter-spacing:0}
+dialog button:not(.go):not(.ic):not(.sg){min-height:50px;font-size:17px;text-align:left;border-bottom:1.5px solid rgba(20,22,24,.14);width:100%}
+dialog .go{background:#16181a;color:#f4f1ea;width:100%}
+#pause[open]{display:grid}#pause .go{margin:18px 0 8px}#pause button:last-child{border:0!important}
+#pause.done button:last-child{border:0}
+#settings header{display:flex;align-items:center;justify-content:space-between;margin:-8px -10px 8px 0}
+#settings .ic{color:inherit}
+.set{padding:12px 0;border-top:1.5px solid rgba(20,22,24,.14)}
+.set>b{display:block;font-weight:800;margin-bottom:8px}
+.seg{display:flex;border:2px solid #16181a;border-radius:4px}
+.seg .sg{flex:1;min-height:44px;font-size:15px;padding:0 4px}
+.seg .sg+.sg{border-left:2px solid #16181a}
+.seg .sg[aria-pressed=true]{background:#16181a;color:#f4f1ea}
+.set input{width:100%;height:32px;accent-color:#16181a;touch-action:none}
+.how{font-size:14.5px;font-weight:500;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
+.how dt{font-weight:800}.how dd{margin:0}
+#result{width:min(460px,calc(100vw - 32px - var(--l) - var(--r)))}
+#result .big{font-size:clamp(46px,14vmin,64px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:10px 0 2px}
+#result p{margin:2px 0}
+#result .btns{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:18px}#result .btns .go{grid-column:1/-1}
+#result .btns button:not(.go){border:0}
+#result table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px;font-variant-numeric:tabular-nums}
+#result th{font-size:13px;font-weight:600;text-align:right;padding:4px 0}#result th:first-child,#result td:first-child{text-align:left}
+#result td{padding:7px 0;text-align:right;border-top:1.5px solid rgba(20,22,24,.14)}
+#result tr.me td{font-weight:900}
+#result .wrap{max-height:34vh;overflow-y:auto;touch-action:pan-y}
+#nogl{position:absolute;inset:0;z-index:9;background:#0e4a4f;color:#fff;display:grid;place-content:center;text-align:center;gap:14px;padding:30px}
+#nogl b{font:400 54px/1 'Gasoek One',sans-serif;color:#ff6a3d}
+
+@media (min-aspect-ratio:1/1){
+  #panel{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px 32px;padding-left:calc(var(--l) + 28px);padding-right:calc(var(--r) + 28px)}
+  #names{grid-column:1/-1;margin:0 calc(var(--r)*-1 - 28px) 0 calc(var(--l)*-1 - 28px);padding:0 calc(var(--r) + 18px) 0 calc(var(--l) + 18px)}
+  .about p{min-height:0}
+  .top{padding-left:calc(var(--l) + 28px);padding-right:calc(var(--r) + 20px)}
+  #photo::after{background:linear-gradient(90deg,rgba(8,10,12,.86) 0,rgba(8,10,12,.62) 34%,rgba(8,10,12,.12) 66%),linear-gradient(0deg,rgba(8,10,12,.82),rgba(8,10,12,0) 62%)}
+  .pick{top:calc(var(--t) + 62px);left:calc(var(--l) + 28px);right:calc(var(--r) + 28px);grid-template-columns:minmax(0,1fr) minmax(280px,380px);align-items:end;max-height:none}
+  #roads{grid-template-columns:1fr;align-self:end;justify-items:start}
+  #roads button{font-size:clamp(25px,8.6vh,74px);padding:.13em 0}
+}
+@media (min-aspect-ratio:1/1) and (max-height:480px){
+  #panel{gap:8px 20px;padding-bottom:calc(var(--b) + 10px)}
+  #names button{font-size:16px;padding:12px 9px 10px}
+  .about h2{font-size:17px}.about p{font-size:13.5px;margin:0}
+  #colors button{width:38px;height:44px;padding:8px 4px}#colors{gap:3px}
+  .go{min-height:48px;font-size:16px;padding:0 20px}
+  .pick{top:calc(var(--t) + 14px);bottom:calc(var(--b) + 12px)}
+  #road .top{right:auto}
+  #roads{padding-left:46px}#roads button{font-size:min(9.6vh,38px);padding:.2em 0}
+  .row{min-height:42px}.row button{min-height:42px;font-size:15px}
+  #best{font-size:13px;margin-bottom:5px}
+  .p-b{width:84px;height:64px}.p-g{width:64px;height:104px}#hint .h2{bottom:calc(var(--b) + 132px)}
+  #pause[open]{grid-template-columns:1fr 1fr;gap:0 24px}#pause h2,#pause .go{grid-column:1/-1}#pause .go{margin:10px 0 4px}
+  dialog{padding:18px 22px}
+  #settings,#result{width:min(560px,calc(100vw - 32px - var(--l) - var(--r)))}
+  #tip{top:calc(var(--t) + 70px);font-size:15px}
+}
+@media (min-width:1100px) and (min-height:700px){
+  .brand{font-size:26px}#names button{font-size:22px;padding:18px 14px 16px}
+  .about h2{font-size:27px}.about p{font-size:18px}.go{font-size:20px;min-height:62px;padding:0 40px}
+  #colors button{width:54px;height:54px}
+  .row button{font-size:19px}#best{font-size:16px}
+}
+@media (max-aspect-ratio:1/1) and (min-width:560px){
+  #roads button{font-size:min(8vw,64px)}.row button{font-size:19px;padding:0 14px}.about h2{font-size:27px}.about p{font-size:18px;min-height:0}
+  #names button{font-size:22px;padding:18px 13px 16px}
+}
+@media (max-aspect-ratio:1/1) and (max-height:620px){.about p{min-height:0;font-size:14px}#panel{gap:9px}.pick{gap:10px}#roads button{padding:6px 0;font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#count span{animation:none}}

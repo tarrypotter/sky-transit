@@ -86,6 +86,50 @@ export const COURSES = {
       return y + smooth(0.3, 3.5, e) * (0.35 + n * 0.8) + smooth(3, 30, e) * (n * 7 + (d > 0 ? t : -t) * 9) + smooth(30, 200, e) * ((d > 0 ? t : -t) * 40 + n * 30);
     },
   },
+  desert: {
+    name: '사막 협곡', kind: 'desert', limit: 80, lanes: 1, laneW: 3.6, median: 0, shoulder: 1.8, lamp: 0, maxTurn: 0.8, cls: 1, traffic: 0.4, ridge: 0.8, ridgeC: [0.34, 0.16, 0.10], fog: 0.75, cars: 4,
+    tSpeed: 20, y0: 220, yMin: 170, yMax: 300,
+    seg(r) { if (r() < 0.32) return { len: r.range(140, 380), k: 0, g: r.range(-0.045, 0.045) }; const R = r.range(110, 420); return { len: Math.min(R * r.range(0.45, 1), 260), k: 1 / R, turn: true, g: r.range(-0.05, 0.05) }; },
+    profile(d, x, z, y) {
+      const e = Math.abs(d), n = fbm2(x * 0.011, z * 0.011, 4), m = fbm2(x * 0.0036 + 7, z * 0.0036, 3), gate = smooth(0.05, 0.42, noise2(z * 0.0021, 11.3)); // 가끔 협곡이 길 바로 옆까지 다가온다
+      const from = lerp(46, 7, gate), q = smooth(from, from + 9, e + n * 16) * smooth(-0.16, -0.02, m + gate * 0.4), q2 = smooth(from + 26, from + 38, e + n * 26) * smooth(-0.05, 0.1, m + gate * 0.25), q3 = smooth(from + 80, from + 98, e + n * 44) * smooth(0.02, 0.16, m + gate * 0.12);
+      return y + smooth(0.5, 9, e) * (n * 1.6 - 0.5) + q * (15 + n * 7) + q2 * (22 + n * 9) + q3 * (36 + n * 16);
+    },
+  },
+  snow: {
+    name: '설산', kind: 'pass', snowy: 1, limit: 50, lanes: 1, laneW: 3.5, median: 0, shoulder: 1.3, lamp: 0, maxTurn: 1.02, cls: 1, traffic: 0.3, ridge: 2.1, ridgeC: [0.5, 0.56, 0.66], fog: 1, cars: 3,
+    tSpeed: 11, y0: 1500, yMin: 1250, yMax: 2100,
+    seg(r, st) { const k = r(), up = Math.floor(st.s / 2200) % 2 ? -1 : 1, g = up * r.range(0.025, 0.065); if (st.n % 11 === 6) return { len: r.range(120, 190), k: 0, g: 0, tag: 'tunnel' }; if (k < 0.24) return { len: r.range(70, 170), k: 0, g }; if (k < 0.44) { const R = r.range(24, 38); return { len: R * r.range(1.4, 2.1), k: 1 / R, turn: true, g: g * 0.6, tag: 'hair' }; } const R = r.range(60, 190); return { len: Math.min(R * r.range(0.6, 1.1), 170), k: 1 / R, turn: true, g }; },
+    profile(d, x, z, y) {
+      const n = fbm2(x * 0.012, z * 0.012, 5), sd = noise2(z * 0.0013, 21.7), flip = clamp(sd * 5, -1, 1), q = d * flip, e = Math.abs(d), rg = 1 - Math.abs(fbm2(x * 0.004 + 3, z * 0.004, 4)) * 2;
+      const up = smooth(1, 9, e) * (2.4 + n * 2) + smooth(7, 70, e) * (30 + n * 18) + smooth(60, 340, e) * (150 + 130 * rg), dn = -smooth(1.5, 18, e) * (4 + n * 2) - smooth(9, 90, e) * (36 + n * 14) - smooth(70, 220, e) * 30 + smooth(230, 500, e) * (170 + 150 * rg);
+      return y + (q > 0 ? lerp(0, dn, Math.abs(flip)) : lerp(0, up, Math.abs(flip)));
+    },
+  },
+  bridge: {
+    name: '바다 다리', kind: 'bridge', sea: 1, deep: [0.01, 0.105, 0.115], limit: 90, lanes: 2, laneW: 3.5, median: 2.2, shoulder: 2.4, lamp: 32, maxTurn: 0.5, cls: 2, rails: 1, traffic: 1, ridge: 0.45, fog: 0.75, cars: 10,
+    tSpeed: 22, y0: 26, yMin: 20, yMax: 44,
+    seg(r) { const R = r.range(700, 2200); return { len: r.range(260, 560), k: r() < 0.3 ? 0 : 1 / R, turn: true, g: r.range(-0.022, 0.022) }; },
+    profile(d, x, z) { const e = Math.abs(d), n = fbm2(x * 0.0052 + 3, z * 0.0052, 4); return -9 + smooth(90, 210, e) * smooth(0.1, 0.4, n) * (30 + n * 70); },
+  },
+  blossom: {
+    name: '벚꽃길', kind: 'country', petal: 1, limit: 50, lanes: 1, laneW: 3.2, median: 0, shoulder: 0.9, lamp: 0, maxTurn: 0.85, cls: 1, traffic: 0.4, ridge: 0.8, fog: 1.1, cars: 5,
+    tSpeed: 11, y0: 60, yMin: 40, yMax: 95,
+    seg(r) { if (r() < 0.3) return { len: r.range(90, 220), k: 0, g: r.range(-0.02, 0.02) }; const R = r.range(75, 260); return { len: Math.min(R * r.range(0.5, 1.1), 190), k: 1 / R, turn: true, g: r.range(-0.03, 0.03) }; },
+    profile(d, x, z, y) { const e = Math.abs(d), n = fbm2(x * 0.01, z * 0.01, 4), s = d > 0 ? -1 : 1; return y + smooth(1, 8, e) * (n * 1.2 + s * 0.5) + smooth(14, 60, e) * (s > 0 ? 6 + n * 10 : -3.5 + n * 2) + smooth(70, 300, e) * (34 + 60 * n + s * 14); },
+  },
+  express: {
+    name: '고가도로', kind: 'express', limit: 80, lanes: 3, laneW: 3.4, median: 1.4, shoulder: 1.6, lamp: 32, maxTurn: 0.55, cls: 2, rails: 1, glow: 1, traffic: 1.6, ridge: 0.75, fog: 1, cars: 14,
+    tSpeed: 20, y0: 40, yMin: 32, yMax: 54, drop: 15,
+    seg(r) { const R = r.range(300, 900); return { len: r.range(150, 340), k: r() < 0.25 ? 0 : 1 / R, turn: true, g: r.range(-0.03, 0.03) }; },
+    profile(d, x, z, y) { return y - 15; },
+  },
+  field: {
+    name: '유채꽃길', kind: 'field', sea: 1, deep: [0.01, 0.085, 0.12], limit: 60, lanes: 1, laneW: 3.3, median: 0, shoulder: 1.0, lamp: 0, maxTurn: 0.75, cls: 1, traffic: 0.4, ridge: 0.35, fog: 0.8, cars: 5,
+    tSpeed: 14, y0: 26, yMin: 18, yMax: 44,
+    seg(r) { if (r() < 0.3) return { len: r.range(100, 260), k: 0, g: r.range(-0.025, 0.025) }; const R = r.range(95, 330); return { len: Math.min(R * r.range(0.5, 1.05), 210), k: 1 / R, turn: true, g: r.range(-0.035, 0.035) }; },
+    profile(d, x, z, y) { const e = Math.abs(d), n = fbm2(x * 0.008, z * 0.008, 4); if (d > 0) { const c = smooth(95, 190, e + n * 60); return lerp(y - 0.3 + n * 2.2 * smooth(2, 30, e) - smooth(10, 95, e) * 7, -7, c); } const o = fbm2(x * 0.0024 + 9, z * 0.0024, 2); return y + n * 2.4 * smooth(2, 30, e) + smooth(20, 160, e) * (6 + n * 6) + smooth(120, 420, e) * smooth(0, 0.35, o) * 130; },
+  },
   track: {
     name: '시험장', limit: 0, lanes: 2, laneW: 4.5, median: 0, shoulder: 2.5, lamp: 0, maxTurn: 0.1, oneway: true,
     traffic: 0, tSpeed: 0, y0: 20, yMin: 19, yMax: 21,
@@ -94,9 +138,38 @@ export const COURSES = {
   },
 };
 
+for (const k in COURSES) COURSES[k].id = k;
+
+/* 실제 길: 공개 지도(오픈스트리트맵, 오버처)에서 뽑은 굽이, 높낮이, 건물 자리. 큰 방향만 펴서 이어 놓았다 */
+const PR = (o) => ({ median: 0, lamp: 0, traffic: 1, y0: 0, ridge: 0.8, fog: 1, real: 1, ...o });
+const PROFS = [
+  PR({ key: 'r0', kind: 'city', limit: 30, lanes: 1, laneW: 3.2, shoulder: 0.6, lamp: 32, cls: 3, tSpeed: 8.5 }), PR({ key: 'r1', kind: 'city', limit: 50, lanes: 2, laneW: 3.2, shoulder: 0.6, lamp: 32, cls: 3, tSpeed: 12 }), PR({ key: 'r2', kind: 'city', limit: 50, lanes: 3, laneW: 3.2, shoulder: 0.6, lamp: 32, cls: 3, tSpeed: 13.5 }),
+  PR({ key: 'r3', kind: 'highway', limit: 70, lanes: 2, laneW: 3.4, median: 1.6, shoulder: 1.8, cls: 2, tSpeed: 18 }), PR({ key: 'r4', kind: 'highway', limit: 80, lanes: 3, laneW: 3.4, median: 1.8, shoulder: 1.8, lamp: 32, cls: 2, tSpeed: 20 }),
+  PR({ key: 'r5', kind: 'highway', limit: 100, lanes: 2, laneW: 3.6, median: 2.4, shoulder: 2.8, cls: 2, tSpeed: 26 }), PR({ key: 'r6', kind: 'highway', limit: 100, lanes: 3, laneW: 3.6, median: 2.4, shoulder: 2.8, cls: 2, tSpeed: 26 }), PR({ key: 'r7', kind: 'ramp', limit: 50, lanes: 1, laneW: 3.9, shoulder: 1.8, cls: 4, oneway: true, tSpeed: 13 }),
+];
+for (const q of PROFS) q.half = q.lanes * q.laneW + q.median / 2;
+const GD = [-520, -300, -160, -80, -35, 35, 80, 160, 300, 520];
+export class RealRoad {
+  constructor(map) {
+    this.map = map; this.id = 'real'; this.end = map.len - 30; const N = Math.floor(map.len / DS) + 40, cum = (a) => { let v = 0; return a.map((q) => (v += q)); }, h = cum(map.h), y = cum(map.y), cub = (A, i, t) => { const n = A.length - 1, a = A[clamp(i - 1, 0, n)], b = A[clamp(i, 0, n)], c = A[clamp(i + 1, 0, n)], d = A[clamp(i + 2, 0, n)]; return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); };
+    this.X = new Float32Array(N); this.Y = new Float32Array(N); this.Z = new Float32Array(N); this.T = new Float32Array(N); this.K = new Float32Array(N); this.G = new Float32Array(N); let x = 0, z = 0; for (let i = 0; i < N; i++) { const f = i / 4, a = Math.floor(f), g = i / 8, b = Math.floor(g); this.T[i] = cub(h, a, f - a) / 1000; this.Y[i] = cub(y, b, g - b) / 10; }
+    for (let i = 0; i < N; i++) { const n = Math.min(i + 1, N - 1), p = Math.max(i - 1, 0); this.K[i] = (this.T[n] - this.T[p]) / ((n - p) * DS); this.G[i] = (this.Y[n] - this.Y[p]) / ((n - p) * DS); this.X[i] = x; this.Z[i] = z; const m = (this.T[i] + this.T[n]) / 2; x += Math.sin(m) * DS; z -= Math.cos(m) * DS; }
+    this.zones = map.z.map(([type, s0, s1]) => ({ type, s0, s1, dir: 0 })); this.xs = new Set(map.x); this.wet = new Set(map.w); this.bi = []; let q = 0; for (const n of map.c) { this.bi.push(q); q += n; } this.bi.push(q); const raw = atob(map.b), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i); this.B = new Int16Array(u8.buffer); this.c = this.prof(0); this.half = this.c.half;
+  }
+  ensure() {} get length() { return this.X.length * DS; }
+  prof(s) { return PROFS[this.map.p[clamp(Math.floor(s / CHUNK), 0, this.map.p.length - 1)]]; }
+  edge(s) { const k = Math.floor(s / CHUNK), f = s - k * CHUNK, p = this.prof(s), E = (q) => q.half + q.shoulder; let e = E(p); if (f < 30) e = lerp((E(this.prof(s - CHUNK)) + e) / 2, e, smooth(0, 30, f)); else if (f > CHUNK - 30) e = lerp(e, (E(this.prof(s + CHUNK)) + e) / 2, smooth(CHUNK - 30, CHUNK, f)); return e; } // 차로 수가 바뀌는 곳은 서서히 넓어지거나 좁아진다
+  name(s) { let n = ''; for (const [a, b] of this.map.r) { if (a > s) break; n = b; } return n; }
+  next(s) { for (const [a, d, n] of this.map.t) if (a > s + 5) return { m: a - s, dir: d, name: n }; return null; }
+  ground(s, d) { const G = this.map.g, k = clamp(s / CHUNK, 0, this.map.p.length - 0.001), i = Math.floor(k), t = k - i; const row = (r, j) => G[r * 10 + j] / 2, v = (j) => lerp(row(i, j), row(i + 1, j), t); if (d <= GD[0]) return v(0); if (d >= GD[9]) return v(9); let j = 0; while (GD[j + 1] < d) j++; return lerp(v(j), v(j + 1), smooth(GD[j], GD[j + 1], d)); }
+  side(k, sd) { return this.map.u[clamp(k, 0, this.map.p.length - 1) * 2 + (sd > 0 ? 1 : 0)]; }
+  bridgeDepth() { return 8; }
+}
+for (const k of ['at', 'pos', 'project', 'zone', 'index', 'zoneW', 'height']) RealRoad.prototype[k] = function (...a) { return Road.prototype[k].apply(this, a); };
+
 export class Road {
   constructor(id, seed = 7) {
-    this.id = id; this.c = COURSES[id]; this.r = rng(seed * 7919 + 13);
+    this.c = COURSES[id]; this.id = this.c.kind || id; this.r = rng(seed * 7919 + 13);
     const c = this.c;
     this.half = c.lanes * c.laneW + c.median / 2;   // 길 가운데에서 끝까지
     this.X = []; this.Y = []; this.Z = []; this.T = []; this.K = []; this.G = [];
@@ -142,7 +215,7 @@ export class Road {
     }
   }
   at(s, o = {}) {
-    s = Math.max(0, s); this.ensure(s + 10);
+    s = clamp(s, 0, this.map ? this.length - 6 : 1e9); this.ensure(s + 10);
     const f = s / DS, i = Math.floor(f), t = f - i;
     for (const [k, A] of [['x', this.X], ['y', this.Y], ['z', this.Z], ['th', this.T], ['k', this.K], ['g', this.G]]) o[k] = lerp(A[i], A[i + 1], t);
     return o;
@@ -178,7 +251,7 @@ export class Road {
     }
     const y = wy / ws, th = this.T[bi];
     const side = (x - this.X[bi]) * Math.cos(th) + (z - this.Z[bi]) * Math.sin(th) >= 0 ? 1 : -1;
-    const D = Math.sqrt(best), edge = this.half + c.shoulder, s = bi * DS;
+    const D = Math.sqrt(best), s = bi * DS, pf = this.map ? this.prof(s) : null, edge = pf ? this.edge(s) + (pf.kind === 'city' ? 4.6 : 0) : this.half + c.shoulder;
     const e = D - edge;
     const inT = this.zoneW(s, 'tunnel', 2) > 0;
     if (e <= (inT ? 2.4 : 0.3)) {
@@ -186,7 +259,7 @@ export class Road {
       const bz = this.zoneW(s, 'bridge', 14); if (bz > 0) h -= bz * this.bridgeDepth();
       return h;
     }
-    let h = c.profile(side * e, x, z, y);
+    let h = pf ? y + smooth(1, 34, e) * this.ground(s, side * D) + (pf.kind === 'city' ? 0.1 : smooth(1, 9, e) * (fbm2(x * 0.02, z * 0.02, 3) * 2 - 0.4)) : c.profile(side * e, x, z, y); if (pf && this.wet.has(Math.floor(s / CHUNK))) h = Math.min(h, y - 11 * smooth(0, 12, e));
     h = lerp(y - 0.35, h, inT ? 1 : smooth(0.2, 1.6, e));
     const bz = this.zoneW(s, 'bridge', 22); if (bz > 0) h = lerp(h, Math.min(h, y - this.bridgeDepth()), bz * smooth(140, 40, e));
     const tz = this.zoneW(s, 'tunnel', 2); if (tz > 0) h = lerp(h, Math.max(h, y + 15 + fbm2(x * 0.02, z * 0.02, 3) * 10), tz);

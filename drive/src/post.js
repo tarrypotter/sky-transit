@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /* 마지막 화면 손질: 밝은 빛이 번지고, 렌즈처럼 가장자리가 가라앉고, 색을 맞춘다 */
 const VS = 'varying vec2 vU; void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
-const DOWN = `varying vec2 vU; uniform sampler2D t; uniform vec2 px; uniform float first,ex; vec3 s(vec2 o){ return min(texture2D(t,vU+o*px).rgb,vec3(40.)); }
+const DOWN = `varying vec2 vU; uniform sampler2D t; uniform vec2 px; uniform float first,ex; vec3 s(vec2 o){ return min(texture2D(t,vU+o*px).rgb,vec3(14.)); }
 float w(vec3 c){ return first>.5?1./(1.+max(c.r,max(c.g,c.b))*ex):1.; }
 void main(){ vec3 a=s(vec2(0.)),b=s(vec2(-1.,-1.)),c=s(vec2(1.,-1.)),d=s(vec2(-1.,1.)),e=s(vec2(1.,1.)); float wa=w(a)*4.,wb=w(b),wc=w(c),wd=w(d),we=w(e); vec3 q=(a*wa+b*wb+c*wc+d*wd+e*we)/(wa+wb+wc+wd+we);
  if(first>.5){ float l=max(q.r,max(q.g,q.b))*ex; q*=smoothstep(.75,2.6,l); } gl_FragColor=vec4(max(q,vec3(0.)),1.); }`;
@@ -14,7 +14,7 @@ void main(){ vec3 c=texture2D(t,vU).rgb;
  c=max(c,vec3(0.))+texture2D(g,vU).rgb*bloom; vec2 v=(vU-.5)*vec2(min(size.x/size.y,1.5),min(size.y/size.x,1.5)); c*=1.-vig*smoothstep(.12,.85,dot(v,v)*1.6);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
- vec3 q=gl_FragColor.rgb; float l=dot(q,vec3(.2126,.7152,.0722)); q=mix(vec3(l),q,sat); q*=mix(sh,hi,smoothstep(.0,.55,l)); q=mix(q,q*q*(3.-2.*q)*1.02,con); gl_FragColor.rgb=max(q,vec3(0.));
+ vec3 q=gl_FragColor.rgb; float l=dot(q,vec3(.2126,.7152,.0722)); q=mix(vec3(l),q,sat); q*=mix(sh,hi,smoothstep(.0,.55,l)); q=pow(max(q,vec3(0.)),vec3(mix(.86,1.,smoothstep(.0,.22,l)))); q=mix(q,q*q*(3.-2.*q)*1.02,con); gl_FragColor.rgb=max(q,vec3(0.));
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(uT)*61.)-.5)*.012;
 }`;
@@ -23,7 +23,7 @@ export class Post {
   constructor(r, samples = 4) {
     this.r = r; this.samples = samples; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.scene = new THREE.Scene(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.tri = new THREE.Mesh(g); this.tri.frustumCulled = false; this.scene.add(this.tri); this.scene.matrixWorldAutoUpdate = false;
     const M = (f, u, o = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: f, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false, toneMapped: false, ...o }), V2 = () => new THREE.Vector2();
-    this.down = M(DOWN, { t: null, px: V2(), first: 0, ex: 1 }); this.up = M(UP, { t: null, px: V2(), k: 1 }, { blending: THREE.AdditiveBlending, transparent: true }); this.last = M(LAST, { t: null, g: null, px: V2(), size: V2(), bloom: 0.5, vig: 0.3, sharp: 0, uT: 0, con: 0.35, sat: 1.1, sh: new THREE.Vector3(1, 1, 1), hi: new THREE.Vector3(1, 1, 1) }, { toneMapped: true });
+    this.down = M(DOWN, { t: null, px: V2(), first: 0, ex: 1 }); this.up = M(UP, { t: null, px: V2(), k: 1 }, { blending: THREE.AdditiveBlending, transparent: true }); this.last = M(LAST, { t: null, g: null, px: V2(), size: V2(), bloom: 0.42, vig: 0.2, sharp: 0, uT: 0, con: 0.14, sat: 1.08, sh: new THREE.Vector3(1, 1, 1), hi: new THREE.Vector3(1, 1, 1) }, { toneMapped: true });
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples }); this.rt.texture.generateMipmaps = false; this.mips = []; for (let i = 0; i < 5; i++) { const t = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }); t.texture.generateMipmaps = false; this.mips.push(t); } this.w = this.h = 0;
   }
   size() { const v = this.r.getDrawingBufferSize(_v), w = Math.max(8, v.x), h = Math.max(8, v.y); if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.rt.setSize(w, h); this.mips.forEach((m, i) => m.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); }
@@ -38,3 +38,9 @@ export class Post {
   dispose() { this.rt.dispose(); this.mips.forEach((m) => m.dispose()); }
 }
 const _v = new THREE.Vector2();
+
+/* 셰이더를 뒤에서 준비시키고 다 될 때까지 기다린다. three의 compileAsync는 기다리는 사이 재질이 지워지면 오류를 내서 따로 만든다 */
+export async function ready(r, scene, cam, ms = 10000) {
+  const set = r.compile(scene, cam), t0 = performance.now();
+  while (set.size && performance.now() - t0 < ms) { for (const m of set) { const p = r.properties.get(m).currentProgram; if (!p || p.isReady()) set.delete(m); } if (set.size) await new Promise((q) => setTimeout(q, 12)); }
+}

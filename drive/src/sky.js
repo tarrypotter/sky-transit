@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { clamp, lerp } from './util.js';
+import { COURSES } from './road.js';
 
 /* 모든 재질이 함께 쓰는 값 */
 export const U = {
   uTime: { value: 0 },
   uFogA: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) },
   uFogD: { value: 0.001 },
-  uWet: { value: 0 }, uSnow: { value: 0 },
+  uWet: { value: 0 }, uSnow: { value: 0 }, uSnowy: { value: 0 },
   uLamp: { value: new THREE.Vector4(32, 8, 8.5, 0) }, uLampC: { value: new THREE.Color(1, 0.78, 0.5) },
   uLampP: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -100, 0, 0)) },
   uHLp: { value: new THREE.Vector3() }, uHLf: { value: new THREE.Vector3(0, 0, -1) }, uHLr: { value: new THREE.Vector3(1, 0, 0) },
@@ -95,18 +96,18 @@ export class Sky {
       const k = weather === 'rain' ? 0.62 : 0.86;
       gray(g.top, k * 1.4); gray(g.mid, k); gray(g.hor, k); g.glow.value.multiplyScalar(0.12); gray(g.gnd, 0.9);
     }
-    if (course === 'city' && time === 'night') { g.hor.value.setRGB(0.11, 0.09, 0.09); g.mid.value.setRGB(0.03, 0.032, 0.05); }
+    const K = COURSES[course] || { ridge: 0.8, fog: 1 }; if ((course === 'city' || K.glow) && time === 'night') { g.hor.value.setRGB(0.11, 0.09, 0.09); g.mid.value.setRGB(0.03, 0.032, 0.05); }
     g.stars.value = t.stars * (1 - over); g.cloud.value = over ? 0.75 : t.cloud; g.overcast.value = over;
-    g.sea.value = course === 'coast' ? 1 : 0;
-    g.ridge.value = course === 'coast' ? 0.5 : course === 'city' ? 0.75 : course === 'pass' ? 1.5 : 1;
-    g.ridgeC.value.copy(g.mid.value).multiplyScalar(0.34);
+    g.sea.value = course === 'coast' || K.sea ? 1 : 0;
+    g.ridge.value = K.ridge ? K.ridge : course === 'coast' ? 0.5 : course === 'city' ? 0.75 : course === 'pass' ? 1.5 : 1;
+    g.ridgeC.value.copy(g.mid.value).multiplyScalar(0.34); if (K.ridgeC) { const l = time === 'night' ? 0.05 : time === 'day' ? 0.8 : 0.5; g.ridgeC.value.setRGB(K.ridgeC[0] * l, K.ridgeC[1] * l, K.ridgeC[2] * l); }
     g.sunDisk.value = over ? 0 : time === 'night' ? 3 : 24;
     U.uSun.value.set(...t.sun).normalize();
     U.uFogA.value.copy(g.hor.value).lerp(g.mid.value, 0.32);
     U.uFogS.value.copy(U.uFogA.value).lerp(g.glow.value, over ? 0 : 0.62);
     if (time === 'day' && !over) U.uFogS.value.copy(U.uFogA.value).multiplyScalar(1.12);
-    U.uFogD.value = t.fog * (weather === 'rain' ? 2.6 : weather === 'snow' ? 3.6 : 1) * (course === 'forest' ? 1.7 : course === 'highway' ? 0.8 : 1);
-    U.uWet.value = weather === 'rain' ? 1 : 0; U.uSnow.value = weather === 'snow' ? 1 : 0;
+    U.uFogD.value = t.fog * (weather === 'rain' ? 2.6 : weather === 'snow' ? 3.6 : 1) * (K.fog ? K.fog : course === 'forest' ? 1.7 : course === 'highway' ? 0.8 : 1);
+    U.uWet.value = weather === 'rain' ? 1 : 0; U.uSnow.value = weather === 'snow' ? 1 : 0; U.uSnowy.value = weather === 'snow' || K.snowy ? 1 : 0;
     this.sunI = t.sunI * (1 - over * 0.94);
     this.sun.color.setRGB(...t.sunC); this.sun.intensity = this.sunI;
     this.sun.castShadow = this.sunI > 0.4;
@@ -174,7 +175,7 @@ vRd=iRd;
     sh.fragmentShader = D + sh.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vWp; varying vec3 vWn; varying vec4 vRd;
-uniform float uTime,uWet,uSnow,uHL,uTunIn; uniform vec4 uLamp; uniform vec3 uLampC,uHLp,uHLf,uHLr,uHLc,uTunC,uAmb; uniform vec4 uLampP[4]; uniform mat4 uCar; uniform vec4 uCabin;
+uniform float uTime,uWet,uSnow,uSnowy,uHL,uTunIn; uniform vec4 uLamp; uniform vec3 uLampC,uHLp,uHLf,uHLr,uHLc,uTunC,uAmb; uniform vec4 uLampP[4]; uniform mat4 uCar; uniform vec4 uCabin;
 ${COMMON}
 float nh(vec2 p){ p=fract(p*vec2(233.34,851.73)); p+=dot(p,p+23.45); return fract(p.x*p.y); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y); }
@@ -221,7 +222,7 @@ vec3 gN=normalize(vWn); vec3 gV=normalize(cameraPosition-vWp); vec3 gA=diffuseCo
     float t=(uCabin.z-lp.y)/max(l.y,.02); vec2 q=lp.xz+l.xz*t;
     float ro=smoothstep(-.02,.09,uCabin.x-abs(q.x))*smoothstep(-.03,.12,q.y-uCabin.w); ro*=uCabin.y;
     add+=uLampC*max(dot(ln,l)*.8+.2,0.)*P.w/(d2+8.)*(1.-ro*.94); }
-  float ao=1.-.55*smoothstep(.42,1.15,uCabin.z>50.?0.:uCabin.z-lp.y); outgoingLight*=mix(1.3*ao,.10,uTunIn);
+  float ao=1.-.55*smoothstep(.42,1.15,uCabin.z>50.?0.:uCabin.z-lp.y); outgoingLight*=mix(1.75*ao,.34,uTunIn)*vec3(1.13,1.,.82); outgoingLight+=diffuseColor.rgb*vec3(.030,.032,.037)*ao;
   outgoingLight+=(add*gA+uAmb*gA)*ao;
 }
 #endif

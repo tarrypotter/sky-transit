@@ -103,7 +103,7 @@ export function skin(spec, S, lod = 0) {
 }
 export function paintMat(tx, col, o = {}) {
   const u = { uPaint: { value: new THREE.Color(col) }, uFlake: { value: o.flake || 0 }, uOrm: { value: tx.orm }, uEm: { value: tx.em }, uHead: { value: 0 }, uTail: { value: 0 }, uTurn: { value: new THREE.Vector2() } };
-  const m = patch(new THREE.MeshPhysicalMaterial({ map: tx.map, roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.0, shadowSide: THREE.DoubleSide }), {
+  const m = patch(new THREE.MeshPhysicalMaterial({ map: tx.map, roughness: 1, metalness: 1, clearcoat: 0.8, clearcoatRoughness: 0.09, envMapIntensity: 1.0, shadowSide: THREE.DoubleSide }), {
     near: 1, key: 'paint', uniforms: u, fHead: 'uniform vec3 uPaint; uniform float uFlake,uHead,uTail; uniform vec2 uTurn; uniform sampler2D uOrm,uEm; vec4 gO; varying float vSide;', vHead: 'varying float vSide;', vert: 'vSide=position.x;',
     frag: 'gO=texture2D(uOrm,vMapUv); { vec3 pc=uPaint; float fl=nh(floor(vMapUv*3000.)); pc*=1.+uFlake*(fl-.4)*.16; diffuseColor.rgb*=mix(vec3(1.),pc,smoothstep(0.,.3,gO.r)); }',
     rough: 'roughnessFactor=mix(gO.g,.34,gO.r);', emis: 'metalnessFactor=mix(gO.b,uFlake*.55,gO.r); { vec3 q=texture2D(uEm,vMapUv).rgb; totalEmissiveRadiance+=q.g*vec3(1.,.97,.92)*uHead+q.r*vec3(1.,.035,.02)*uTail+q.b*vec3(1.,.36,.02)*(vSide<0.?uTurn.x:uTurn.y); }',
@@ -123,6 +123,11 @@ export function build(spec, lod = 0) {
   const group = new THREE.Group(); let g = mergeGeometries(parts.map((p) => { for (const k in p.attributes) if (!['position', 'normal', 'uv'].includes(k)) p.deleteAttribute(k); return p; }));
   const tx = skin(spec, S, lod), mat = paintMat(tx, spec.colors[0], { flake: spec.flake ?? 0.5 });
   const mesh = new THREE.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = !lod; group.add(mesh);
+  if (!lod) { // 앉은 눈높이가 낮은 차에서 보닛 뒤쪽 아래로 길이 비치지 않게 속을 막는다
+    const p = g.attributes.position, ix = g.index ? g.index.array : Uint32Array.from({ length: p.count }, (_, i) => i), I = []; for (let i = 0; i < ix.length; i += 3) { let ok = 1; for (let j = 0; j < 3; j++) { const v = ix[i + j]; if (p.getZ(v) > gz0 + 0.12 || p.getY(v) < b.H * 0.42) ok = 0; } if (ok) I.push(ix[i], ix[i + 1], ix[i + 2]); }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', p); q.setIndex(I); const inn = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ color: 0x232428, side: THREE.BackSide, fog: false })); group.add(inn);
+    const W = [], J = [], zc = gz0 - 0.12, m = 20; for (const sd of [-1, 1]) { const o = W.length / 3; for (let j = 0; j <= m; j++) { const e = section(S, zc, j / m); W.push(e[0] * sd * 0.995, e[1] - 0.004, zc, e[0] * sd * 0.995, Math.min(e[1] - 0.004, 0.3), zc); if (j < m) { const a = o + j * 2; J.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } } const wall = new THREE.BufferGeometry(); wall.setAttribute('position', new THREE.Float32BufferAttribute(W, 3)); wall.setIndex(J); group.add(new THREE.Mesh(wall, new THREE.MeshBasicMaterial({ color: 0x232428, side: THREE.DoubleSide, fog: false })));
+  }
   // 바퀴집과 바닥
   const dark = patch(new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95 }), { near: 1, key: 'dark' }); const D = [];
   for (const c of [S.zf, S.zr]) { const g = new THREE.CylinderGeometry(S.arch * 0.975, S.arch * 0.975, b.W * 0.76, lod ? 10 : 20, 1, false); g.rotateZ(Math.PI / 2); g.translate(0, b.R, c); D.push(g.toNonIndexed()); }

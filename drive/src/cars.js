@@ -3,7 +3,7 @@ const mir = (P) => P; // 좌우 대칭은 그림이 알아서 한다
 
 export const CARS = [
   {
-    id: 'yuseong', name: '유성', kind: '전기 스포츠 세단', say: '소리 없이 밀어붙이고, 낮게 깔려 돈다.', wall: '#0e4a4f', ink: '#ff6a3d', plate: '158허 2021', ev: 1,
+    id: 'yuseong', name: 'PERSEID', kind: '플래그십 전기 스포츠 세단', say: '소리 없이 밀어붙이고, 낮게 깔려 돈다.', wall: '#0e4a4f', ink: '#ff6a3d', plate: '158허 2021', ev: 1,
     colors: ['#c8431f', '#d9dcd8', '#10383d', '#141619', '#8a93a0'], flake: 0.6,
     body: { L: 4.94, W: 1.98, H: 1.36, wb: 2.92, fo: 0.92, R: 0.365, tw: 0.27, sill: 0.17, roofW: 1.14, shoulder: 0.915, noseLow: 0.15, tailLow: 0.24, noseW: 0.74, tailW: 0.82, nose: 0.75, tail: 0.5, fendF: 0.055, fendR: 0.05, flareF: 0.035, flareR: 0.06, wasp: 0.965, crown: 0.02, rim: 0.77, gb: 0.94,
       top: [['n0', 0.5], ['n0.1', 0.6], ['n0.5', 0.72], ['f0.1', 0.795], ['f0.75', 0.885], ['r-0.9', 0.905], ['r0.1', 0.945], ['r0.6', 0.93], ['t-0.12', 0.89], ['t0', 0.8]],
@@ -24,7 +24,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 0.965, S.zf + 0.93, 0.2, 0.115), { g: K.rbox(1.2, 0.02, 0.16, 0.008, 0, 0.955, S.zT - 0.1, 0.12), m: 'black' }],
   },
   {
-    id: 'solgae', name: '솔개', kind: '스포츠 세단', say: '뒷바퀴가 밀고 앞코가 먼저 돈다. 직렬 6기통.', wall: '#6d1f2b', ink: '#f3e4cf', plate: '37나 6060',
+    id: 'solgae', name: 'KESTRA', kind: '후륜 스포츠 세단', say: '뒷바퀴가 밀고 앞코가 먼저 돈다. 직렬 6기통.', wall: '#6d1f2b', ink: '#f3e4cf', plate: '37나 6060',
     colors: ['#5c1420', '#22303f', '#c9ccca', '#17181a', '#a5793b'], flake: 0.55,
     body: { L: 4.8, W: 1.88, H: 1.42, wb: 2.88, fo: 0.8, R: 0.345, tw: 0.25, sill: 0.17, roofW: 1.12, shoulder: 0.93, noseLow: 0.16, tailLow: 0.24, noseW: 0.84, tailW: 0.87, nose: 0.42, tail: 0.4, fendF: 0.02, fendR: 0.03, flareF: 0.03, flareR: 0.045, crown: 0.045, rim: 0.76, mid: 0.99,
       top: [['n0', 0.6], ['n0.06', 0.7], ['n0.3', 0.8], ['f0.2', 0.905], ['f1', 0.985], ['f1.4', 0.965], ['r-0.6', 0.985], ['r0.3', 1.035], ['t-0.2', 1.03], ['t-0.04', 0.99], ['t0', 0.9]],
@@ -42,7 +42,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 1.045, S.zf + 1.2, 0.2, 0.125), { g: K.rbox(1.3, 0.018, 0.1, 0.008, 0, 1.05, S.zT - 0.08, 0.2), m: 'black' }],
   },
   {
-    id: 'gureum', name: '구름', kind: '대형 세단', say: '노면이 사라진다. 서두르지 않는 8기통.', wall: '#d9cdb8', ink: '#24303f', plate: '01가 1000',
+    id: 'gureum', name: 'AURELION', kind: '플래그십 세단', say: '거친 노면을 지운다. 서두르지 않는 8기통.', wall: '#d9cdb8', ink: '#24303f', plate: '01가 1000',
     colors: ['#18222f', '#ded6c6', '#3b2d28', '#0f1011', '#6d7f86'], flake: 0.35,
     body: { L: 5.34, W: 1.96, H: 1.51, wb: 3.24, fo: 0.88, R: 0.37, tw: 0.255, sill: 0.19, roofW: 1.18, shoulder: 0.945, noseLow: 0.19, tailLow: 0.26, noseW: 0.86, tailW: 0.86, nose: 0.38, tail: 0.5, planExp: 2.9, flareF: 0.012, flareR: 0.02, crown: 0.05, rim: 0.77, mid: 0.995,
       top: [['n0', 0.74], ['n0.05', 0.86], ['n0.24', 0.92], ['f0.4', 1.0], ['f1.1', 1.055], ['f1.6', 1.03], ['r-0.6', 1.04], ['r0.4', 1.065], ['t-0.3', 1.02], ['t-0.05', 0.95], ['t0', 0.84]],
@@ -59,7 +59,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 1.115, S.zf + 1.32, 0.215, 0.14)],
   },
   {
-    id: 'dambi', name: '담비', kind: '엔진이 뒤에 있는 스포츠카', say: '등 뒤에서 울고, 뒤꿈치로 돈다. 수평대향 6기통.', wall: '#c9a227', ink: '#1b1a17', plate: '88다 4319',
+    id: 'dambi', name: 'HEXAR', kind: '리어 엔진 스포츠카', say: '엔진이 등 뒤에 있다. 8,500 회전까지 도는 수평대향 6기통.', wall: '#c9a227', ink: '#1b1a17', plate: '88다 4319',
     colors: ['#d39a13', '#e6e3da', '#5b2a1e', '#20242a', '#4f6b58'], flake: 0.15,
     body: { L: 4.3, W: 1.86, H: 1.26, wb: 2.44, fo: 0.92, R: 0.34, tw: 0.27, sill: 0.15, roofW: 1.08, shoulder: 0.9, noseLow: 0.14, tailLow: 0.24, noseW: 0.72, tailW: 0.92, nose: 0.6, tail: 0.22, fendF: 0.05, fendR: 0.07, flareF: 0.05, flareR: 0.085, wasp: 0.955, crown: 0.02, rim: 0.74, gb: 0.93, roofW2: 1,
       top: [['n0', 0.46], ['n0.08', 0.56], ['n0.45', 0.66], ['f0.1', 0.76], ['f0.7', 0.855], ['f1.1', 0.85], ['r-0.5', 0.9], ['r0.2', 0.925], ['t-0.1', 0.9], ['t0', 0.83]],
@@ -75,7 +75,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 0.93, S.zf + 0.84, 0.18, 0.115), { g: K.rbox(1.44, 0.022, 0.2, 0.01, 0, 1.0, S.zT - 0.1, 0.1), m: 'paint' }, { g: K.rbox(0.03, 0.12, 0.1, 0.01, -0.5, 0.94, S.zT - 0.1), m: 'black' }, { g: K.rbox(0.03, 0.12, 0.1, 0.01, 0.5, 0.94, S.zT - 0.1), m: 'black' }],
   },
   {
-    id: 'salk', name: '살쾡이', kind: '네바퀴굴림 왜건', say: '젖은 길도 눈길도 발톱을 박고 나간다. 5기통 터보.', wall: '#5e6b2f', ink: '#efe9d6', plate: '53라 0405',
+    id: 'salk', name: 'NORDVAR', kind: '사륜구동 왜건', say: '젖은 길과 눈길에서 더 빠르다. 5기통 터보.', wall: '#5e6b2f', ink: '#efe9d6', plate: '53라 0405',
     colors: ['#6f7276', '#7d8a35', '#e4e3df', '#1b1d1f', '#8b2f1e'], flake: 0.3,
     body: { L: 4.62, W: 1.93, H: 1.46, wb: 2.78, fo: 0.88, R: 0.345, tw: 0.26, sill: 0.17, roofW: 1.2, shoulder: 0.93, noseLow: 0.15, tailLow: 0.23, noseW: 0.84, tailW: 0.9, nose: 0.42, tail: 0.3, fendF: 0.03, fendR: 0.02, flareF: 0.085, flareR: 0.095, wasp: 0.955, crown: 0.04, rim: 0.76, mid: 1.0,
       top: [['n0', 0.62], ['n0.05', 0.74], ['n0.3', 0.84], ['f0.3', 0.93], ['f0.95', 0.99], ['f1.4', 0.97], ['r0.1', 1.03], ['t-0.06', 1.0], ['t0', 0.88]],
@@ -91,7 +91,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 1.06, S.zf + 1.14, 0.21, 0.135, 'black'), { g: K.rbox(1.24, 0.03, 0.3, 0.014, 0, 1.415, S.zr + 0.62, 0.1), m: 'paint' }, ...[-1, 1].map((s) => ({ g: K.tube([[s * 0.56, 1.45, S.zf + 1.9], [s * 0.58, 1.49, S.zf + 2.1], [s * 0.58, 1.49, S.zr + 0.1], [s * 0.56, 1.43, S.zr + 0.35]], 0.014), m: 'black' })), { g: K.rbox(0.5, 0.05, 0.3, 0.02, 0, 0.965, S.zf + 0.36, 0.09), m: 'paint' }],
   },
   {
-    id: 'goyo', name: '고요', kind: '전기 세단', say: '계기판도 버튼도 없다. 바람 소리만 남는다.', wall: '#e4e5e1', ink: '#3d4a4f', plate: '204호 7788', ev: 1,
+    id: 'goyo', name: 'SOLACE', kind: '미니멀 전기 세단', say: '계기판도 버튼도 없다. 바람 소리만 남는다.', wall: '#e4e5e1', ink: '#3d4a4f', plate: '204호 7788', ev: 1,
     colors: ['#e9e8e3', '#aebdc4', '#3e4a50', '#d5b9a4', '#17191b'], flake: 0.25,
     body: { L: 4.7, W: 1.87, H: 1.44, wb: 2.9, fo: 0.82, R: 0.345, tw: 0.24, sill: 0.17, roofW: 1.14, shoulder: 0.93, noseLow: 0.18, tailLow: 0.26, noseW: 0.72, tailW: 0.8, nose: 0.75, tail: 0.6, planExp: 2.2, flareF: 0.012, flareR: 0.018, crown: 0.045, rim: 0.75,
       top: [['n0', 0.56], ['n0.08', 0.67], ['n0.4', 0.79], ['f0.2', 0.89], ['f0.75', 0.965], ['f1.4', 0.955], ['r-0.2', 1.0], ['r0.5', 1.03], ['t-0.12', 1.0], ['t0', 0.9]],
@@ -107,7 +107,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 1.03, S.zf + 0.98, 0.19, 0.11)],
   },
   {
-    id: 'dungji', name: '둥지', kind: '가족용 큰 차', say: '높이 앉아 멀리 본다. 부드럽고 듬직하다.', wall: '#8fa48a', ink: '#fbf6e9', plate: '312무 5512',
+    id: 'dungji', name: 'HARBOR 7', kind: '7인승 SUV', say: '높이 앉아 멀리 본다. 부드럽고 든든하다.', wall: '#8fa48a', ink: '#fbf6e9', plate: '312무 5512',
     colors: ['#6f8474', '#efeee9', '#37474f', '#8c5a3c', '#1c1e20'], flake: 0.3,
     body: { L: 4.92, W: 1.95, H: 1.75, wb: 2.96, fo: 0.88, R: 0.375, tw: 0.25, sill: 0.25, roofW: 1.34, shoulder: 0.95, noseLow: 0.24, tailLow: 0.32, noseW: 0.86, tailW: 0.9, nose: 0.42, tail: 0.3, planExp: 2.9, flareF: 0.03, flareR: 0.035, crown: 0.055, crownR: 0.06, rim: 0.74, mid: 1.0,
       top: [['n0', 0.82], ['n0.05', 0.96], ['n0.3', 1.04], ['f0.4', 1.11], ['f0.85', 1.15], ['f1.4', 1.13], ['r0.1', 1.15], ['t-0.05', 1.13], ['t0', 1.0]],
@@ -122,7 +122,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 1.24, S.zf + 1.06, 0.225, 0.165), ...[-1, 1].map((s) => ({ g: K.tube([[s * 0.66, 1.72, S.zf + 1.75], [s * 0.67, 1.785, S.zf + 1.95], [s * 0.67, 1.795, S.zr + 0.2], [s * 0.66, 1.72, S.zr + 0.45]], 0.018), m: 'chrome' }))],
   },
   {
-    id: 'bawi', name: '바위', kind: '험로용 차', say: '길이 끝나는 데서 시작한다. 묵직한 디젤.', wall: '#b5652b', ink: '#1f1a15', plate: '71보 8008',
+    id: 'bawi', name: 'CRAGG', kind: '정통 오프로더', say: '포장도로가 끝나는 곳에서 시작한다. 묵직한 디젤.', wall: '#b5652b', ink: '#1f1a15', plate: '71보 8008',
     colors: ['#b8643a', '#cbb98f', '#4a5a43', '#e6e4dc', '#23262a'], flake: 0,
     body: { L: 4.46, W: 1.92, H: 1.92, wb: 2.68, fo: 0.72, R: 0.43, tw: 0.29, sill: 0.42, roofW: 1.5, shoulder: 0.97, noseLow: 0.46, tailLow: 0.48, noseW: 0.93, tailW: 0.95, nose: 0.16, tail: 0.12, planExp: 3, flareF: 0.02, flareR: 0.02, crown: 0.03, crownR: 0.03, rim: 0.6, mid: 1.0, inset: -0.04,
       top: [['n0', 1.0], ['n0.03', 1.13], ['n0.12', 1.17], ['f0.8', 1.215], ['f1.1', 1.2], ['r0', 1.2], ['t-0.02', 1.2], ['t0', 1.1]],
@@ -138,7 +138,7 @@ export const CARS = [
     extra: (S, K) => { const L = [...K.mirrors(S, 1.36, S.zf + 0.98, 0.2, 0.2, 'black', 0.03)]; const y = 1.99, a = S.zf + 1.2, b = S.zT - 0.16; for (const s of [-1, 1]) L.push({ g: K.tube([[s * 0.68, y, a], [s * 0.68, y, (a + b) / 2], [s * 0.68, y, b]], 0.018), m: 'black' }); for (let i = 0; i < 6; i++) L.push({ g: K.rbox(1.36, 0.022, 0.05, 0.01, 0, y, a + (b - a) * i / 5), m: 'black' }); L.push({ g: K.rbox(1.2, 0.075, 0.07, 0.02, 0, 2.03, a - 0.05), m: 'black' }); for (let i = 0; i < 6; i++) L.push({ g: K.rbox(0.15, 0.05, 0.02, 0.01, -0.475 + i * 0.19, 2.03, a - 0.085), m: 'chrome' }); L.push({ g: K.rbox(1.86, 0.16, 0.16, 0.03, 0, 0.6, S.zN - 0.03), m: 'black' }); L.push({ g: K.tube([[-0.36, 0.6, S.zN - 0.12], [-0.36, 0.98, S.zN - 0.1], [0.36, 0.98, S.zN - 0.1], [0.36, 0.6, S.zN - 0.12]], 0.024, 30), m: 'black' }); return L; },
   },
   {
-    id: 'beom', name: '범', kind: '슈퍼카', say: '깨우지 말 것. 9천 회전까지 포효하는 10기통.', wall: '#17130f', ink: '#f08a12', plate: '01호 1010',
+    id: 'beom', name: 'RAGNA X10', kind: 'V10 슈퍼카', say: '8,800 회전까지 올라가는 자연흡기 10기통.', wall: '#17130f', ink: '#f08a12', plate: '01호 1010',
     colors: ['#e07b0c', '#efece4', '#2c3a2e', '#111214', '#a11621'], flake: 0.25,
     body: { L: 4.58, W: 2.03, H: 1.15, wb: 2.68, fo: 1.02, R: 0.355, tw: 0.31, sill: 0.13, roofW: 0.98, shoulder: 0.9, noseLow: 0.12, tailLow: 0.26, noseW: 0.8, tailW: 0.93, nose: 0.6, tail: 0.18, fendF: 0.055, fendR: 0.06, flareF: 0.03, flareR: 0.05, wasp: 0.94, crown: 0.0, crownR: 0.03, rim: 0.78, gb: 0.9,
       top: [['n0', 0.3], ['n0.06', 0.4], ['n0.5', 0.56], ['f0.0', 0.68], ['f0.4', 0.77], ['f0.9', 0.8], ['r-0.6', 0.86], ['r0.1', 0.9], ['t-0.1', 0.86], ['t0', 0.78]],
@@ -154,7 +154,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 0.93, S.zf + 0.7, 0.19, 0.1, 'black', 0.08), { g: K.rbox(1.7, 0.022, 0.26, 0.01, 0, 1.08, S.zT - 0.14, 0.12), m: 'black' }, ...[-1, 1].map((s) => ({ g: K.rbox(0.025, 0.22, 0.2, 0.01, s * 0.6, 0.97, S.zT - 0.16, 0.2), m: 'black' })), { g: K.rbox(1.76, 0.02, 0.2, 0.008, 0, 0.115, S.zN + 0.12), m: 'black' }],
   },
   {
-    id: 'dokkaebi', name: '도깨비', kind: '장난꾸러기 전기차', say: '전기차인데 엔진 소리를 흉내 낸다. 변속하는 척도 한다.', wall: '#2433d6', ink: '#c8ff3e', plate: '66허 0666', ev: 1,
+    id: 'dokkaebi', name: 'GLITCH', kind: '고성능 전기 해치백', say: '전기차인데 엔진 소리와 변속 충격까지 흉내 낸다.', wall: '#2433d6', ink: '#c8ff3e', plate: '66허 0666', ev: 1,
     colors: ['#2b49e0', '#c8ff3e', '#f0f0ee', '#121318', '#d13c8c'], flake: 0.4,
     body: { L: 4.36, W: 1.92, H: 1.5, wb: 2.76, fo: 0.78, R: 0.36, tw: 0.27, sill: 0.18, roofW: 1.2, shoulder: 0.93, noseLow: 0.16, tailLow: 0.25, noseW: 0.86, tailW: 0.92, nose: 0.4, tail: 0.24, fendF: 0.03, fendR: 0.05, flareF: 0.07, flareR: 0.09, wasp: 0.95, crown: 0.04, rim: 0.74, mid: 1.0,
       top: [['n0', 0.68], ['n0.05', 0.79], ['n0.24', 0.87], ['f0.3', 0.945], ['f0.8', 0.99], ['f1.3', 0.985], ['r-0.1', 1.04], ['r0.4', 1.06], ['t-0.06', 1.03], ['t0', 0.92]],
@@ -171,7 +171,7 @@ export const CARS = [
     extra: (S, K) => { const L = [...K.mirrors(S, 1.06, S.zf + 1.0, 0.2, 0.125, 'black')]; for (const s of [-1, 1]) L.push({ g: K.tube([[s * 0.4, 1.4, S.zr + 0.3], [s * 0.48, 1.47, S.zr + 0.44], [s * 0.54, 1.53, S.zr + 0.58]], 0.03, 16, 10), m: 'black' }); L.push({ g: K.rbox(1.24, 0.028, 0.3, 0.012, 0, 1.43, S.zr + 0.4, 0.14), m: 'black' }); return L; },
   },
   {
-    id: 'mulgyeol', name: '물결', kind: '전기 쿠페', say: '둥글게 이어지는 선. 페달 하나로 물 흐르듯 간다.', wall: '#2d6c78', ink: '#e9f3ea', plate: '129하 3030', ev: 1,
+    id: 'mulgyeol', name: 'UNDINE', kind: '전기 그랜드 투어러', say: '페달 하나로 가고 선다. 멀리 갈수록 편하다.', wall: '#2d6c78', ink: '#e9f3ea', plate: '129하 3030', ev: 1,
     colors: ['#7fb5ae', '#e8e6de', '#25424a', '#c88f73', '#1a1d1f'], flake: 0.45,
     body: { L: 4.76, W: 1.93, H: 1.55, wb: 2.92, fo: 0.84, R: 0.375, tw: 0.25, sill: 0.21, roofW: 1.18, shoulder: 0.92, noseLow: 0.2, tailLow: 0.3, noseW: 0.78, tailW: 0.84, nose: 0.6, tail: 0.5, fendF: 0.03, fendR: 0.045, flareF: 0.035, flareR: 0.05, wasp: 0.96, crown: 0.04, rim: 0.76,
       top: [['n0', 0.62], ['n0.08', 0.75], ['n0.4', 0.88], ['f0.1', 0.97], ['f0.7', 1.03], ['f1.5', 0.985], ['r-0.6', 1.0], ['r0.1', 1.075], ['r0.6', 1.07], ['t-0.1', 1.01], ['t0', 0.9]],
@@ -188,7 +188,7 @@ export const CARS = [
     extra: (S, K) => [...K.mirrors(S, 1.1, S.zf + 1.0, 0.2, 0.12)],
   },
   {
-    id: 'baram', name: '바람', kind: '지붕 없는 경량 스포츠카', say: '가볍다. 머리 위로 하늘이 지나간다. 4기통 수동.', wall: '#a9cfe4', ink: '#b3202a', plate: '46마 1989',
+    id: 'baram', name: 'WISP', kind: '경량 로드스터', say: '990 kg. 지붕을 열고 손으로 변속한다. 4기통 수동.', wall: '#a9cfe4', ink: '#b3202a', plate: '46마 1989',
     colors: ['#b3202a', '#9cc3d6', '#f1ecdf', '#1f3a2e', '#15171a'], flake: 0,
     body: { L: 3.96, W: 1.73, H: 1.21, wb: 2.32, fo: 0.76, R: 0.31, tw: 0.2, sill: 0.17, roofW: 1.0, shoulder: 0.9, noseLow: 0.17, tailLow: 0.28, noseW: 0.72, tailW: 0.76, nose: 0.6, tail: 0.55, planExp: 2.1, fendF: 0.045, fendR: 0.05, flareF: 0.02, flareR: 0.03, wasp: 0.96, crown: 0.045, rim: 0.7,
       top: [['n0', 0.46], ['n0.07', 0.58], ['n0.35', 0.7], ['f0.1', 0.79], ['f0.7', 0.865], ['f1.1', 0.85], ['r-0.4', 0.86], ['r0.1', 0.9], ['r0.5', 0.86], ['t-0.1', 0.77], ['t0', 0.68]],

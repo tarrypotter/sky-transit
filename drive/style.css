@@ -84,8 +84,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hb[aria-pressed=true]{background:#fff;color:#111}
 #stat~.hb.wide{margin-left:0}#stat[hidden]~.hb.wide{margin-left:auto}
 #stat{flex:1;text-align:center;min-width:0;text-shadow:0 1px 6px rgba(0,0,0,.75);font-variant-numeric:tabular-nums}
-#stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}
-#stat span{font-size:14px;display:block}
+#stat b{display:block;white-space:nowrap;font-size:clamp(21px,6.4vw,26px);font-weight:800;line-height:1.1}
+#stat span{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stat i{display:block;height:4px;background:rgba(255,255,255,.35);margin:7px auto 0;max-width:260px}
 #stat s{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
 #count{position:absolute;left:0;right:0;top:20%;text-align:center;font:400 clamp(90px,28vmin,200px)/1 'Gasoek One',sans-serif;pointer-events:none;text-shadow:0 4px 30px rgba(0,0,0,.45)}
@@ -164,7 +164,7 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
   #names{grid-column:1/-1;margin:0 calc(var(--r)*-1 - 28px) 0 calc(var(--l)*-1 - 28px);padding:0 calc(var(--r) + 18px) 0 calc(var(--l) + 18px)}
   .about p{min-height:0}#spec{border:0;padding:0;gap:0 20px}
   .top{padding-left:calc(var(--l) + 28px);padding-right:calc(var(--r) + 20px)}
-  #photo img{height:100%}#photo::after{background:linear-gradient(0deg,rgba(8,10,12,.94) 0,rgba(8,10,12,.62) 34%,rgba(8,10,12,0) 66%),radial-gradient(80% 120% at 100% 100%,rgba(8,10,12,.86) 0 40%,rgba(8,10,12,0) 78%)}
+  #photo img{height:100%}#photo::after{background:linear-gradient(0deg,rgba(8,10,12,.94) 0,rgba(8,10,12,.62) 34%,rgba(8,10,12,0) 66%),linear-gradient(270deg,rgba(8,10,12,.88) 0 300px,rgba(8,10,12,0) 560px)}
   .pick{grid-template-columns:minmax(0,1fr) minmax(300px,390px);align-items:end;gap:12px 24px}
   .head{grid-column:1;grid-row:1}.head h2{font-size:clamp(40px,11vh,92px)}
   #roads{grid-column:1/-1;grid-row:2}.opts{grid-column:2;grid-row:1;padding-left:0}

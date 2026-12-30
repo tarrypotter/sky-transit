@@ -229,7 +229,8 @@ export class Road {
   at(s, o = {}) {
     s = clamp(s, 0, this.map ? this.length - 6 : 1e9); this.ensure(s + 10);
     const f = s / DS, i = Math.floor(f), t = f - i;
-    for (const [k, A] of [['x', this.X], ['y', this.Y], ['z', this.Z], ['th', this.T], ['k', this.K], ['g', this.G]]) o[k] = lerp(A[i], A[i + 1], t);
+    const X = this.X, Y = this.Y, Z = this.Z, T = this.T, K = this.K, G = this.G, u = i + 1; // 한 장면에 수백 번 불리니 아무것도 새로 만들지 않는다
+    o.x = X[i] + (X[u] - X[i]) * t; o.y = Y[i] + (Y[u] - Y[i]) * t; o.z = Z[i] + (Z[u] - Z[i]) * t; o.th = T[i] + (T[u] - T[i]) * t; o.k = K[i] + (K[u] - K[i]) * t; o.g = G[i] + (G[u] - G[i]) * t;
     return o;
   }
   pos(s, d, o = {}) { this.at(s, o); o.x += Math.cos(o.th) * d; o.z += Math.sin(o.th) * d; return o; }

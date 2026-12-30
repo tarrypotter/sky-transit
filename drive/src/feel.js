@@ -8,7 +8,7 @@ const rimG = (v) => lerp(1.2, 1.4, clamp((v - 4) / 22, 0, 1)), dead = (v) => 0.0
 export const rimBack = (w, v) => { const z = dead(v), a = Math.min(Math.abs(w), 1); return Math.sign(w) * (z * Math.min(1, a * 40) + (1 - z) * Math.pow(a, 1 / rimG(v))) * lockOf(v); };
 /* 자판과 좌우 단추: 톡 치면 바로 조금, 누르고 있으면 점점 더. 반대로 누르면 가운데부터 다시 */
 export const KEY = { kick: 0.2, lo: 2.0, hi: 0.9 };
-export function keySteer(k0, dir, v, sens, dt) { if (!dir) return damp(k0, 0, 12, dt); if (dir * k0 < KEY.kick * 0.9) return dir * KEY.kick; return clamp(k0 + dir * lerp(KEY.lo, KEY.hi, clamp(v / 28, 0, 1)) * sens * dt, -1, 1); }
+export function keySteer(k0, dir, v, sens, dt, kb = 1) { const kick = KEY.kick * Math.min(kb, 1.5); sens *= kb; if (!dir) return damp(k0, 0, 12, dt); if (dir * k0 < kick * 0.9) return dir * kick; return clamp(k0 + dir * lerp(KEY.lo, KEY.hi, clamp(v / 28, 0, 1)) * sens * dt, -1, 1); }
 export class Feel {
   constructor() { this.back = 1; this.reset(); } // back 놓았을 때 돌아오는 힘
   reset() { this.w = 0; this.gas = 0; this.brk = 0; this.rest = false; }

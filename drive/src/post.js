@@ -27,6 +27,8 @@ export class Post {
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples }); this.rt.texture.generateMipmaps = false; this.mips = []; for (let i = 0; i < 5; i++) { const t = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }); t.texture.generateMipmaps = false; this.mips.push(t); } this.w = this.h = 0;
   }
   size() { const v = this.r.getDrawingBufferSize(_v), w = Math.max(8, v.x), h = Math.max(8, v.y); if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.rt.setSize(w, h); this.mips.forEach((m, i) => m.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); }
+  /* 느린 기기에서는 가장자리 다듬기를 덜 한다 */
+  soft(on) { const n = Math.min(this.samples, on ? 2 : 4); if (this.rt.samples === n) return; this.rt.samples = n; this.rt.dispose(); }
   pass(m, to) { this.tri.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }
   begin() { this.size(); this.r.setRenderTarget(this.rt); }
   end(o = {}) {

@@ -107,7 +107,7 @@ const strip2 = (W, P, pt) => (g, da, ha, db, hb, N, a, b, uv = 0.5) => { let pa,
 
 export class World {
   constructor(scene, renderer) {
-    this.scene = scene; this.renderer = renderer; this.chunks = new Map(); this.queue = []; this.root = new THREE.Group(); scene.add(this.root);
+    this.scene = scene; this.renderer = renderer; this.chunks = new Map(); this.queue = []; this.wait1 = []; this.prep = null; this.live = false; this.root = new THREE.Group(); scene.add(this.root);
     const as = T.asphalt(), gr = T.groundTex(); this.tx = { as, gr, fol: T.foliage(), glow: T.glow() };
     this.uB = { value: new V(0, 0, 0) }; this.spin = []; this.mats = new Map();
     this.dummy = new THREE.Object3D();
@@ -240,13 +240,20 @@ export class World {
     this.pointMat.uniforms.gain.value = time === 'night' ? 1 : n > 0.25 ? 0.75 : 0.0;
     if (this.sea.visible || this.road.map) { const u = this.seaMat.uniforms; u.hor.value.copy(sky.u.hor.value); u.top.value.copy(sky.u.mid.value); u.sunC.value.copy(sky.u.sunC.value).multiplyScalar(sky.over ? 0 : time === 'night' ? 0.5 : 1); }
   }
-  clear() { for (const [, c] of this.chunks) this.drop(c); this.chunks.clear(); this.job = null; }
-  drop(c) { this.root.remove(c.g); if (c.train) this.trains = (this.trains || []).filter((f) => f !== c.train); if (c.spin) this.spin = this.spin.filter((b) => !c.spin.includes(b)); c.g.traverse((o) => { if (o.isInstancedMesh && o.geometry.userData.part) { const g = o.geometry; g.index = null; for (const k in g.attributes) if (!g.attributes[k].isInstancedBufferAttribute) delete g.attributes[k]; g.dispose(); } if (o.userData.own && o.geometry) o.geometry.dispose(); if (o.userData.mat) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }
+  clear() { this.wait1.length = 0; this.live = false; for (const [, c] of this.chunks) this.drop(c); this.chunks.clear(); this.job = null; }
+  drop(c) { this.wait1 = this.wait1.filter((w) => w.c !== c); this.root.remove(c.g); if (c.train) this.trains = (this.trains || []).filter((f) => f !== c.train); if (c.spin) this.spin = this.spin.filter((b) => !c.spin.includes(b)); c.g.traverse((o) => { if (o.isInstancedMesh && o.geometry.userData.part) { const g = o.geometry; g.index = null; for (const k in g.attributes) if (!g.attributes[k].isInstancedBufferAttribute) delete g.attributes[k]; g.dispose(); } if (o.userData.own && o.geometry) o.geometry.dispose(); if (o.userData.mat) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }
+  /* 다 만든 구간은 멀리서 몇 조각씩만 화면에 올린다. 한꺼번에 올리면 그 순간 화면이 멈칫한다 */
+  show(s) {
+    const w = this.wait1[0]; if (!w) return; const near = w.c.k * CHUNK - s < 260, G = w.c.g;
+    if (!w.kids) { if (!near && w.set && w.set.size && w.n++ < 240 && !this.done(w.set)) return; w.kids = G.children.filter((o) => o.visible); for (const o of w.kids) o.visible = false; this.root.add(G); }
+    let n = near ? 1e9 : 2; while (n-- > 0 && w.kids.length) w.kids.shift().visible = true; if (!w.kids.length) this.wait1.shift();
+  }
+  done(set) { for (const m of set) { const p = this.renderer.properties.get(m).currentProgram; if (!p || p.isReady()) set.delete(m); } return !set.size; }
   /* 앞쪽은 만들고 뒤쪽은 치운다 */
   update(s, budget = 3) {
     const a = Math.max(0, Math.floor((s - this.behind) / CHUNK)), b = Math.floor((s + this.ahead) / CHUNK);
     for (const [k, c] of this.chunks) if (k < a || k > b + 1) { this.drop(c); this.chunks.delete(k); }
-    const t0 = performance.now();
+    if (this.wait1.length) this.show(s); if (budget <= 0) return false; const t0 = performance.now();
     while (performance.now() - t0 < budget) {
       if (!this.job) { let k = -1; for (let i = a; i <= b; i++) if (!this.chunks.has(i)) { k = i; break; } if (k < 0) return true; const c = { k, g: new THREE.Group(), pts: [], sig: null }; if (this.road.map && k >= this.road.map.p.length) return true; this.chunks.set(k, c); this.job = this.build(c); this.jobK = k; }
       if (this.road.map) this.enter(this.road.prof(this.jobK * CHUNK + 1)); if (this.job.next().done) this.job = null; if (this.road.map) this.enter(this.now);
@@ -266,7 +273,7 @@ export class World {
     const G = new THREE.Group(), map = this.road.map, id = this.id, hh = (c) => Math.min(5.6 + ((map ? c.half : this.road.half) + c.shoulder + 0.9) * 0.12, 7.6), geo = (x = {}) => { const g = new THREE.PlaneGeometry(0.004, 0.004), n = 4, f = (k, v) => new Float32Array(n * k).fill(v); g.setAttribute('aRd', new THREE.BufferAttribute(f(4, 0), 4)); if (x.c) g.setAttribute('color', new THREE.BufferAttribute(f(3, 0.1), 3)); if (x.i) { g.setAttribute('iRd', new THREE.InstancedBufferAttribute(new Float32Array(4), 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, 0.5]), 4)); } return g; };
     const M = [this.steel, this.conc, this.sign], I = [[this.fol, 1], [this.trunk, 1], [this.prop, 1]], cs = map ? [...new Set(map.p)].map((i) => this.road.prof(map.p.indexOf(i) * CHUNK + 1)) : [this.c]; for (const c of cs) M.push(this.surface(map ? 'real' : c.id, c, c.kind || id)); if (map || (id !== 'pass' && id !== 'forest' && id !== 'desert')) { M.push(this.shop); I.push([this.bMat, 0]); }
     if (map || ['coast', 'highway', 'pass'].includes(id)) for (const h of new Set([...cs.map(hh), ...(map ? [5.3] : [])])) M.push(this.tunM(h)); if (map || id === 'highway' || id === 'express') M.push(this.wallM()); if (id === 'field') M.push(this.stoneM(), this.white); if (map) { const K = this.kit(); M.push(K.f, K.g, K.lt, K.gd, this.pvM(), this.pathM(), this.blueM(), this.retM(), K.wh, K.dk, ...K.cl); }
-    const put = (m) => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m); }; for (const m of M) put(new THREE.Mesh(geo(), m)); if (map || id === 'city') { const q = geo(); q.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(16), 4)); G.add(new THREE.Points(q, this.sigMat)); } put(new THREE.Mesh(geo({ c: 1 }), this.landMat)); if (map && map.w.length) put(new THREE.Mesh(geo(), this.seaMat)); for (const [m, c] of I) { const q = new THREE.InstancedMesh(geo({ i: 1 }), m, 1); q.setMatrixAt(0, new M4()); if (c) q.setColorAt(0, _c.setRGB(1, 1, 1)); put(q); } return G;
+    const put = (m) => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m); }; for (const m of M) put(new THREE.Mesh(geo(), m)); for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) { const q = new THREE.Mesh(geo(), M[0].clone()); q.material.side = side; q.material.shadowSide = null; put(q); const i = new THREE.InstancedMesh(geo(), q.material, 1); put(i); } if (map || id === 'city') { const q = geo(); q.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(16), 4)); G.add(new THREE.Points(q, this.sigMat)); } put(new THREE.Mesh(geo({ c: 1 }), this.landMat)); if (map && map.w.length) put(new THREE.Mesh(geo(), this.seaMat)); for (const [m, c] of I) { const q = new THREE.InstancedMesh(geo({ i: 1 }), m, 1); q.setMatrixAt(0, new M4()); if (c) q.setColorAt(0, _c.setRGB(1, 1, 1)); put(q); } return G;
   }
   add(c, geo, mat, o = {}) { const m = new THREE.Mesh(geo, mat); m.userData.own = true; m.castShadow = !!o.cast; m.receiveShadow = o.recv !== false; m.position.copy(c.o); c.g.add(m); return m; }
   inst(c, geo, mat, list, o = {}) {
@@ -300,8 +307,8 @@ export class World {
       const minCos = Math.cos(1.2);
       for (let j = 0; j <= rows; j++) { const i = i0 + j * st, cx = R.X[i], cz = R.Z[i]; for (let q = 0; q < W; q++) { const x = cx + xs[q] * lerp(1, 1.6, clamp(Math.abs(R.T[i]), 0, 1)), h = R.height(x, cz, i); hh.push([x, h, cz]); } if (j % 6 === 5) yield; }
       const at = (j, q) => hh[clamp(j, 0, rows) * W + clamp(q, 0, W - 1)];
-      for (let j = 0; j <= rows; j++) for (let q = 0; q < W; q++) { const p = at(j, q), a = at(j, q - 1), b = at(j, q + 1), e = at(j - 1, q), f = at(j + 1, q); const n1 = new V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n2 = new V(f[0] - e[0], f[1] - e[1], f[2] - e[2]); const N = n1.cross(n2).normalize(); if (N.y < 0) N.negate();
-        const dd = xs[q] * Math.max(Math.cos(R.T[i0 + j * st]), 0.35); L.v(p[0] - O.x, p[1] - O.y, p[2] - O.z, N.x, N.y, N.z, (p[0] - O.x) * 0.42, (p[2] - O.z) * 0.42, [dd, j * st * DS, 0, 0], this.landColor(p, N.y, Math.abs(xs[q]) - E, xs[q], c.k)); }
+      for (let j = 0; j <= rows; j++) { if (j % 6 === 5) yield; for (let q = 0; q < W; q++) { const p = at(j, q), a = at(j, q - 1), b = at(j, q + 1), e = at(j - 1, q), f = at(j + 1, q); const n1 = new V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n2 = new V(f[0] - e[0], f[1] - e[1], f[2] - e[2]); const N = n1.cross(n2).normalize(); if (N.y < 0) N.negate();
+        const dd = xs[q] * Math.max(Math.cos(R.T[i0 + j * st]), 0.35); L.v(p[0] - O.x, p[1] - O.y, p[2] - O.z, N.x, N.y, N.z, (p[0] - O.x) * 0.42, (p[2] - O.z) * 0.42, [dd, j * st * DS, 0, 0], this.landColor(p, N.y, Math.abs(xs[q]) - E, xs[q], c.k)); } } yield;
       for (let j = 0; j < rows; j++) for (let q = 0; q < W - 1; q++) { const a = j * W + q, sA = s0 + j * st * DS, sB = sA + st * DS; const nearQ = Math.abs(xs[q]) < th + 7 && Math.abs(xs[q + 1]) < th + 7; if (nearQ && !R.zones.some((z) => z.under && z.s0 < sB + 12 && z.s1 > sA - 12) && (tun(sA) !== tun(sB) || R.zones.some((z) => z.type === 'tunnel' && ((z.s0 >= sA - 4 && z.s0 <= sB + 2) || (z.s1 >= sA - 2 && z.s1 <= sB + 4))))) continue; if (dips && Math.min(Math.abs(xs[q]), Math.abs(xs[q + 1])) < E + 0.5 && R.dip(sA) + R.dip(sB) > 0.1 && (R.zone(sA, 'tunnel') || R.zone(sB, 'tunnel'))) continue; L.i.push(a, a + 1, a + W, a + 1, a + W + 1, a + W); }
       this.add(c, L.make(), this.landMat); yield;
     }
@@ -311,7 +318,7 @@ export class World {
     // 불빛
     if (c.pts.length) { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(c.pts.flatMap((p) => p.slice(0, 3)), 3)); pg.setAttribute('aC', new THREE.Float32BufferAttribute(c.pts.flatMap((p) => p.slice(3, 7)), 4)); const p = new THREE.Points(pg, this.pointMat); p.userData.own = true; p.position.copy(O); p.renderOrder = 5; c.g.add(p); c.points = p; }
     if (c.sp && c.sp.length) { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(c.sp.flat(), 3)); pg.setAttribute('aC', new THREE.Float32BufferAttribute(new Float32Array(c.sp.length * 4), 4)); const p = new THREE.Points(pg, this.sigMat); p.userData.own = true; p.position.copy(O); p.renderOrder = 4; c.g.add(p); c.sigs = p; this.lampsOf(c, this.signal(c.k, U.uTime.value || 0)); }
-    this.root.add(c.g); c.ready = true;
+    if (this.prep && this.live) this.wait1.push({ c, set: this.prep(c.g), n: 0 }); else this.root.add(c.g); c.ready = true;
   }
   landColor(p, ny, e, d = 0, ck = 0) {
     const n = fbm2(p[0] * 0.03, p[2] * 0.03, 3), id = this.id, y = p[1]; let g, rock = [0.30, 0.275, 0.24];

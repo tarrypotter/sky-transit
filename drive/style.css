@@ -130,7 +130,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #wheel{position:absolute;left:calc(var(--l) + 16px);bottom:calc(var(--b) + 18px);width:clamp(140px,45vw,190px);height:clamp(140px,45vw,190px);pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}#wheel[hidden]{display:none}
 /* 양옆 사이드미러 틀. 그림은 뒤의 화면이 그린다 */
 .sm{position:absolute;top:43%;width:clamp(116px,31vw,236px);aspect-ratio:1.8;border:3px solid #121416;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.28),0 4px 14px rgba(0,0,0,.35);pointer-events:none}.sm[hidden]{display:none}#ml{left:calc(var(--l) + 8px)}#mr{right:calc(var(--r) + 8px)}
-@media (max-aspect-ratio:1/1){.sm{top:40%}}
+@media (max-aspect-ratio:1/1){.sm{top:48%}}
 @media (min-aspect-ratio:1/1) and (min-height:481px){.sm{width:clamp(150px,17vw,250px)}}
 @media (min-aspect-ratio:1/1) and (max-height:480px){.sm{width:auto;top:calc(var(--t) + 116px);height:clamp(48px,calc(100vh - var(--t) - var(--b) - 116px - 48vh - 24px),84px)}#ml{left:calc(var(--l) + 14px)}#mr{right:calc(var(--r) + 14px);top:calc(var(--t) + 140px);height:clamp(64px,calc(100vh - var(--t) - var(--b) - 140px - 166px),104px)}.self #ml{left:calc(var(--l) + 244px);height:72px}}
 #wheel svg{width:100%;height:100%;display:block;stroke:none;fill:none;overflow:visible}

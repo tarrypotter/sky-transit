@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>운전석</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="운전석에 앉아 달리는 1인칭 3D 운전 게임">
+<meta name="theme-color" content="#0e4a4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="운전석">
+<meta property="og:title" content="운전석">
+<meta property="og:description" content="운전석에 앉아 달리는 1인칭 3D 운전 게임">
+<meta property="og:image" content="https://tarrypotter.github.io/sky-transit/drive/og.jpg?v=4">
+<link rel="icon" href="./icon-192.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
+<link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/plate-n.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css?t=1798602804483">
+<meta name="robots" content="noindex"><style>#gl{background:#333 url(./og.jpg?2) center/cover}</style></head>
+<body data-screen="boot">
+<canvas id="gl" aria-label="운전 화면"></canvas>
+
+<section id="garage" class="scr" aria-label="차 고르기" hidden>
+  <header class="top"><button class="ic back" data-act="leave" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><h1 class="brand">운전석</h1><button class="ic" data-act="sound" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button><button class="ic" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/></svg></button></header>
+  <div id="stage"><button class="arrow" data-act="prev" aria-label="앞 차"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="arrow" data-act="next" aria-label="다음 차"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+  <div id="panel">
+    <nav id="names" aria-label="차 이름"></nav>
+    <div class="about"><h2 id="kind"></h2><p id="say"></p></div>
+    <dl id="spec"></dl>
+    <div id="colors" role="group" aria-label="색"></div>
+    <button class="go" data-act="road">달릴 곳 고르기</button>
+  </div>
+</section>
+
+<section id="road" class="scr" aria-label="달릴 곳 고르기" hidden>
+  <div id="photo"><img alt=""><img alt=""></div>
+  <header class="top"><button class="ic back" data-act="garage" aria-label="차고로 돌아가기"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><span class="sp"></span><button class="ic" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/></svg></button></header>
+  <div class="pick">
+    <div class="head"><h2 id="roadName"></h2><p id="roadSay"></p></div>
+    <nav id="roads" aria-label="달릴 곳"></nav>
+    <div class="opts"><div id="ways" class="row" role="group" aria-label="방향"></div><div id="froms" class="row" role="group" aria-label="출발하는 곳"></div><div id="modes" class="row" role="group" aria-label="하기"></div><div class="two"><div id="times" class="row" role="group" aria-label="시간"></div><div id="weas" class="row" role="group" aria-label="날씨"></div></div><p id="best"></p><button class="go" data-act="start">출발</button></div>
+  </div>
+</section>
+
+<section id="load" aria-label="불러오는 중"><b id="loadName">운전석</b><i><s id="loadBar"></s></i></section>
+
+<section id="hud" class="scr" aria-label="운전" hidden>
+  <div id="pad"></div>
+  <div class="hud-top"><button class="hb" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="hb" data-act="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><div id="stat" hidden><b></b><span></span><i><s></s></i></div><button class="hb wide" data-act="auto" aria-pressed="false">자율주행</button><button class="hb" data-act="view" aria-label="보는 자리 바꾸기"><svg viewBox="0 0 24 24"><path d="M3.5 12S6.6 6.5 12 6.5 20.5 12 20.5 12 17.4 17.5 12 17.5 3.5 12 3.5 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
+  <div id="pace" role="group" aria-label="자율주행" hidden><div class="r"><button class="sy" data-act="sty0">안전</button><button class="sy" data-act="sty1">무난</button><button class="sy" data-act="sty2">빠름</button></div><div class="r"><button class="st" data-act="slower" aria-label="더 천천히"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><div aria-live="polite"><b></b><span></span></div><button class="st" data-act="faster" aria-label="더 빠르게"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div><p id="why" aria-live="polite"></p></div>
+  <div id="turn" hidden><svg viewBox="0 0 24 24"><path d="M8 20v-7a4 4 0 0 1 4-4h6M14 5l4.5 4-4.5 4"/></svg><div><b></b><span></span></div></div>
+  <div id="count" aria-live="assertive"></div><p id="tip" hidden></p>
+  <button id="back" data-act="rescue" hidden>길로 돌아가기</button>
+  <div id="speed" hidden><b>0</b><span>km/h</span></div>
+  <div id="arrows" hidden><button data-hold="left" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button data-hold="right" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+  <div id="blinks"><button data-act="bl" aria-label="왼쪽 깜빡이"><svg viewBox="0 0 24 24"><path d="M11 6 4 12l7 6v-4h9v-4h-9z"/></svg></button><button data-act="br" aria-label="오른쪽 깜빡이"><svg viewBox="0 0 24 24"><path d="m13 6 7 6-7 6v-4H4v-4h9z"/></svg></button><button data-act="horn" aria-label="경적"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l7 4V6L8 10zM18.5 9.5a4 4 0 0 1 0 5"/></svg></button></div>
+  <div id="pedals"><div id="shift" hidden><button data-act="up" aria-label="기어 올리기"><svg viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></svg></button><button data-act="dn" aria-label="기어 내리기"><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button></div><div class="col"><button id="gear" data-act="gear" aria-label="전진과 후진 바꾸기"><b>D</b><b>R</b></button><button data-hold="brk" class="p-b" aria-label="브레이크"><i></i></button></div><button data-hold="gas" class="p-g" aria-label="가속"><i></i></button></div>
+  <i class="sm" id="ml" hidden aria-hidden="true"></i><i class="sm" id="mr" hidden aria-hidden="true"></i>
+  <div id="wheel" hidden aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="w0"/><path class="w1" d="M14 57 38 52Q60 45 82 52L106 57 105 67 80 69Q74 82 67 84L65 107H55L53 84Q46 82 40 69L15 67z"/><circle cx="60" cy="60" r="50" class="w2"/><circle cx="60" cy="63" r="13" class="w3"/><path class="w4" d="M55 10h10"/></svg></div>
+  <canvas id="around" hidden aria-hidden="true"></canvas>
+  <div id="hint" hidden></div>
+</section>
+
+<dialog id="pause" aria-label="잠깐 멈춤"><h2 tabindex="-1" autofocus>잠깐 멈춤</h2><button class="go" data-act="resume">계속 달리기</button><div id="ways2" class="seg" role="group" aria-label="핸들 방식" hidden></div><button data-act="again">처음부터</button><button data-act="settings">설정</button><button data-act="roads">다른 곳 고르기</button><button data-act="garage">차고로</button><button data-act="quit">게임 끝내기</button></dialog>
+<dialog id="result" aria-label="결과"><h2 tabindex="-1" autofocus></h2><div class="body"></div><div class="btns"><button class="go" data-act="again">한 번 더</button><button data-act="roads">다른 곳</button><button data-act="garage">다른 차</button></div></dialog>
+<dialog id="settings" aria-label="설정"><header><h2 tabindex="-1" autofocus>설정</h2><button class="end" data-act="quit">게임 끝내기</button><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
+<dialog id="quit" aria-label="게임 끝내기"><h2 tabindex="-1" autofocus>게임을 끝낼까요?</h2><button class="go" data-act="bye">끝내기</button><button data-act="stay">계속하기</button></dialog>
+<section id="bye" hidden><b>운전석</b><p>끝냈어요. 이 화면은 닫아도 돼요.</p><button data-act="reopen">다시 시작</button></section>
+<div id="nogl" hidden><b>운전석</b><p></p><button type="button">다시 열기</button><small></small></div>
+<script>
+/* 시작이 어디서 멈췄는지 적어 두고, 지난번에 멈췄으면 가볍게 연다. 옛 브라우저도 읽게 옛 문법으로 쓴다 */
+(function(){var K='unjeonseok.boot',b={},q=window.__boot={ok:false},P=document.getElementById('nogl');
+function put(){try{localStorage.setItem(K,JSON.stringify(b))}catch(e){}}
+try{b=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+q.lite=Math.min(2,(b.lite||0)+(b.busy?1:0));b.lite=q.lite;b.busy=1;put();
+q.busy=function(v){b.busy=v?1:0;put()};q.lower=function(){b.lite=Math.min(2,q.lite+1);b.busy=0;put()};q.reset=function(){b.lite=0;b.busy=0;put()};
+q.again=function(){var n=Date.now();if(b.t&&n-b.t<30000)return false;b.t=n;put();location.reload();return true};
+q.fail=function(text,why){if(q.dead)return;q.dead=true;b.busy=0;put();P.hidden=false;document.body.setAttribute('data-nogl','1');P.getElementsByTagName('p')[0].innerHTML=text;var v=/OS (\d+[_.]\d+)/.exec(navigator.userAgent);P.getElementsByTagName('small')[0].textContent=(why||'')+(v?' / iOS '+v[1].replace('_','.'):'')};
+P.getElementsByTagName('button')[0].onclick=function(){location.reload()};
+window.addEventListener('error',function(e){if(!q.ok)q.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.',String(e.message||'파일을 못 받음').slice(0,90))},true);
+window.addEventListener('unhandledrejection',function(e){if(!q.ok)q.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.',String(e.reason&&e.reason.message||e.reason).slice(0,90))});
+window.addEventListener('pagehide',function(){b.busy=0;put()});
+setTimeout(function(){if(!q.ok)q.fail('여는 데 너무 오래 걸려요.<br>연결을 확인하고 다시 열어 주세요.','시간 초과')},45000);
+})();
+</script>
+<script nomodule>__boot.fail('사파리 버전이 낮아서 열 수 없어요.<br>아이폰 설정에서 업데이트한 뒤 열어 주세요.','옛 브라우저')</script>
+<script type="module" src="./ui.js?t=1798602804482"></script>
+<script>const q=new URLSearchParams(location.search);if(q.get('fresh')!==null)localStorage.removeItem('unjeonseok.v1');let i=0;const seq=(q.get('seq')||'').split(',').filter(Boolean);const step=()=>{const s=seq[i++];if(!s)return;if(s==='fin'){const g=__drive.game;g.finish(g.mode==='test'?{acc:3.12,brk:37.7,sla:16.3,miss:1}:g.mode==='coffee'?{time:171.3,cup:.64}:{time:131.24});return setTimeout(step,2200)}if(s==='trip'){__drive.game.finish({time:2222,trip:1,km:31.2,hits:1,safe:{pt:71,man:900,all:1000,log:{speed:2,blink:1,brake:1,hit:1}}});return setTimeout(step,2200)}if(s==='slide'||s==='side'){const w=document.querySelector('#wheel'),R=w.offsetWidth/2,cx=w.offsetLeft+R,cy=w.offsetTop+R,p=document.querySelector('#pad');p.setPointerCapture=()=>{};let x=s==='slide'?cx-10:cx-R*.9,y=s==='slide'?cy+R*.6:cy;const ev=(t)=>p.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));ev('pointerdown');let n=0;const t=setInterval(()=>{x+=5;ev('pointermove');if(++n>=12){clearInterval(t);setTimeout(()=>{const b=document.createElement('p');b.style.cssText='position:fixed;left:50%;top:'+(s==='slide'?56:62)+'%;background:#000;color:#fff;z-index:99;font-size:14px;transform:translateX(-50%);white-space:nowrap';b.textContent=s+' 60px 밀기 '+w.style.transform+' w '+__drive.game.feel.w.toFixed(2);document.body.append(b);ev('pointerup');setTimeout(step,900)},300)}},30);return}if(s==='grab'){const w=document.querySelector('#wheel'),R=w.offsetWidth/2,cx=w.offsetLeft+R,cy=w.offsetTop+R,p=document.querySelector('#pad');p.setPointerCapture=()=>{};const ev=(t,a)=>p.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:cx+Math.cos(a)*R*.85,clientY:cy+Math.sin(a)*R*.85,bubbles:true}));let a=-2.6;ev('pointerdown',a);const G=__drive.game,L=[];const t=setInterval(()=>{a+=.1;ev('pointermove',a);if(a>-1.2){clearInterval(t);setTimeout(()=>{L.push('잡음 '+w.style.transform+' 바퀴 '+G.c.st.toFixed(3)+' w '+G.feel.w.toFixed(2)+' d '+G.d.toFixed(2)+' v '+(G.c.vx*3.6|0));window.__L=L;const b=document.createElement('p');b.style.cssText='position:fixed;left:50%;top:60%;background:#000;color:#fff;z-index:99;font-size:14px;transform:translateX(-50%)';b.textContent=L.join(' | ');document.body.append(b);step()},400)}},30);return}if(s==='rel'){document.querySelector('#pad').dispatchEvent(new PointerEvent('pointerup',{pointerId:7,pointerType:'touch',bubbles:true}));return setTimeout(step,900)}if(/^sty\d$/.test(s)){document.querySelector('#pace [data-act='+s+']').click();return setTimeout(step,1500)}if(s==='bg'){Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));return setTimeout(step,500)}if(s==='log'){const G=__drive.game,m={};const hit=[];const bx=[...document.querySelectorAll('#pace button,#pace p,#wheel,#pedals>*,#blinks button,#speed,#minimap,#around,.sm,#turn,.tools button,#hint p,#top button,#tools button')].filter(e=>e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden').map(e=>[e.id||e.dataset.act||e.className||e.tagName,e.getBoundingClientRect()]);for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const [n,a]=bx[i],[o,b]=bx[j];const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>1&&h>1)hit.push(n+'x'+o)}const b=document.createElement('p');b.style.cssText='position:fixed;left:50%;top:45%;background:#000;color:#fff;z-index:99;font-size:13px;transform:translateX(-50%);width:80%;white-space:normal';b.textContent=JSON.stringify(G.pace)+' '+G.goal+' '+G.why+' v'+(G.c.vx*3.6|0)+' 겹침 '+(hit.join(' ')||'없음')+' n'+bx.length;document.body.append(b);return step()}if(s==='gas'){__drive.game.c.vx=16;return step()}if(s==='slow'||s==='fast'){document.querySelector('[data-act='+s+'er]').click();return step()}if(s==='man'){__drive.S.shift='man';return step()}if(s==='wheel'){__drive.S.steer='wheel';return step()}if(s==='lab'){const L={};['solgae','gureum','beom','bawi','baram','goyo'].forEach((k,i)=>L[k]={acc:5+i*.7,brk:40+i,sla:15+i*.4});__drive.S.lab=L;return step()}const e=/^\d+$/.test(s)?null:document.querySelector(s.startsWith('@')?'[data-id="'+s.slice(1)+'"]':s.startsWith('.')||s.startsWith('#')?s:'.scr:not([hidden]) [data-act="'+s+'"],dialog[open] [data-act="'+s+'"]');e&&e.click();setTimeout(step,/^\d+$/.test(s)?+s:260)};setTimeout(step,900)</script></body>
+</html>

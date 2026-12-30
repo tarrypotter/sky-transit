@@ -172,7 +172,7 @@ export class Game {
 #include <colorspace_fragment>
 }`, transparent: true, depthTest: false, depthWrite: false, toneMapped: true }); this.sq = new THREE.Mesh(g, m); this.sq.frustumCulled = false; this.ss = new THREE.Scene(); this.ss.add(this.sq); this.sc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); }
     const u = this.sq.material.uniforms, ac = r.autoClear, sh = r.shadowMap.autoUpdate, pr = r.getPixelRatio(); r.autoClear = false; r.shadowMap.autoUpdate = false; u.t.value = this.mt.texture;
-    for (const m of this.side) { const h = 0.39 * (640 / 220) / (m.w / m.h), v0 = clamp(0.5 - h * 0.5, 0.02, 0.4); r.setViewport(m.x, this.h - m.y - m.h, m.w, m.h); if (m.s < 0) u.uv4.value.set(1, 0.61, v0, v0 + h); else u.uv4.value.set(0.39, 0, v0, v0 + h); u.sz.value.set(m.w * pr, m.h * pr); u.rad.value = m.r * pr; r.render(this.ss, this.sc); }
+    for (const m of this.side) { const h = 0.39 * (640 / 220) / (m.w / m.h), v0 = clamp(0.42 - h * 0.5, 0.02, 0.4); r.setViewport(m.x, this.h - m.y - m.h, m.w, m.h); if (m.s < 0) u.uv4.value.set(1, 0.61, v0, v0 + h); else u.uv4.value.set(0.39, 0, v0, v0 + h); u.sz.value.set(m.w * pr, m.h * pr); u.rad.value = m.r * pr; r.render(this.ss, this.sc); }
     r.setViewport(0, 0, this.w, this.h); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
   }
 }

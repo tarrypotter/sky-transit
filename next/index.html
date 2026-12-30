@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<title>하늘정거장</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="대전과 세종을 잇는 하늘열차를 직접 몰거나 타 보는 3D 열차 게임">
+<meta name="theme-color" content="#15181a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="하늘정거장">
+<link rel="icon" href="./icon-192.png?v=3" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3">
+<link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/num.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css?v=1798595342">
+</head>
+<body data-screen="boot">
+<canvas id="gl" aria-label="하늘열차가 달리는 3D 화면"></canvas>
+
+<section id="home" class="scr" aria-label="첫 화면" hidden>
+  <header><button class="ic" data-act="leave" aria-label="뒤로" hidden><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><h1>하늘정거장</h1><button class="ic" data-act="stamps" aria-label="역 도장"><svg viewBox="0 0 24 24"><path d="M9.2 13.5c.5-1.6.3-2.6-.4-3.8A3.7 3.7 0 1 1 15.2 9.7c-.7 1.2-.9 2.2-.4 3.8M5 17.5v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2zM5 20.5h14"/></svg></button><button class="ic" data-act="sound" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button><button class="ic" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/></svg></button></header>
+  <div id="board">
+    <nav id="lines" aria-label="노선"></nav>
+    <div id="map"></div>
+    <div id="courses" role="group" aria-label="운행 구간"></div>
+    <div id="opts"><div data-o="kind" class="seg" role="group" aria-label="탈것"></div><div data-o="wet" class="seg" role="group" aria-label="날씨"></div><div data-o="time" class="seg" role="group" aria-label="시간"></div><div data-o="season" class="seg" role="group" aria-label="계절"></div></div>
+    <div id="rank"></div>
+    <div class="acts"><button class="go" data-act="drive">운전하기</button><button data-act="watch">타고 구경하기</button></div>
+  </div>
+</section>
+
+<section id="load" aria-label="불러오는 중"><div><b id="loadName">하늘정거장</b><span id="loadSay"></span><i><s id="loadBar"></s></i></div></section>
+
+<section id="hud" class="scr" aria-label="운전과 구경" hidden>
+  <div id="pad"></div>
+  <div id="sign"><button data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><div class="to"><small id="sgk">다음 역</small><b id="sgn"></b></div><div class="far"><b id="sgd"></b><small id="sgt"></small></div><button data-act="pause" class="d" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><button data-act="route" class="w" aria-label="노선도"><svg viewBox="0 0 24 24"><path d="M6 19V9a4 4 0 0 1 8 0v6a3 3 0 0 0 6 0V6"/><circle cx="6" cy="19" r="1.8"/><circle cx="20" cy="4.5" r="1.8"/></svg></button><i><s id="sgp"></s></i></div>
+  <p id="msg" hidden></p>
+  <div id="mark" hidden><b></b><span></span></div>
+  <div id="gauge" hidden aria-hidden="true"><i></i><s></s><em></em><b></b></div>
+  <div id="meter" class="d"><b id="kmh">0</b><span>km/h</span><u id="lim">80</u><em id="nx" hidden></em></div>
+  <div id="left" class="d"><button data-act="view" aria-label="보는 자리 바꾸기"><svg viewBox="0 0 24 24"><path d="M4 8.5h3.5l1.5-2.5h6l1.5 2.5H20v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span>시점</span></button><button data-act="horn" aria-label="경적"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l8 4V6l-8 4zM19 9.5a4 4 0 0 1 0 5"/></svg><span>경적</span></button><button data-act="eb" class="eb" aria-label="비상 제동"><svg viewBox="0 0 24 24"><path d="M12 5v8.5M12 17.5v.5"/><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/></svg><span>비상</span></button></div>
+  <div id="lever" class="d" role="slider" tabindex="0" aria-label="속도 레버" aria-valuemin="-4" aria-valuemax="4" aria-valuenow="0" aria-orientation="vertical"><div class="slots"></div><div class="adv" hidden></div><div class="grip"><b>0</b></div></div>
+  <div id="tools" class="w"><div id="views" class="seg" role="group" aria-label="보는 자리"></div><div id="spd" class="seg" role="group" aria-label="빠르기"></div></div>
+  <div id="tip" hidden></div>
+</section>
+
+<dialog id="pause" aria-label="잠깐 멈춤"><h2 tabindex="-1" autofocus>잠깐 멈춤</h2><button class="go" data-act="resume">계속하기</button><button data-act="again">처음부터</button><button data-act="settings">설정</button><button data-act="home">첫 화면으로</button></dialog>
+<dialog id="result" aria-label="운행 기록"><div class="body"></div><div class="btns"><button class="go" data-act="next"></button><button data-act="again">다시 하기</button><button data-act="home">첫 화면으로</button></div></dialog>
+<dialog id="settings" aria-label="설정"><header><h2 tabindex="-1" autofocus>설정</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
+<dialog id="stamps" aria-label="역 도장"><header><h2 tabindex="-1" autofocus>역 도장</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
+<dialog id="route" aria-label="노선도"><header><h2 tabindex="-1" autofocus>노선도</h2><button class="ic" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="body"></div></dialog>
+<div id="nogl" hidden><b>하늘정거장</b><p></p><button type="button">다시 열기</button><small></small></div>
+<script>
+/* 시작이 어디서 멈췄는지 적어 두고, 지난번에 멈췄으면 가볍게 연다. 옛 브라우저도 읽게 옛 문법으로 쓴다 */
+(function(){var K='skytransit.boot',b={},q=window.__boot={ok:false},P=document.getElementById('nogl');
+function put(){try{localStorage.setItem(K,JSON.stringify(b))}catch(e){}}
+try{b=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+q.lite=Math.min(2,(b.lite||0)+(b.busy?1:0));b.lite=q.lite;b.busy=1;put();
+q.busy=function(v){b.busy=v?1:0;put()};q.lower=function(){b.lite=Math.min(2,q.lite+1);b.busy=0;put()};q.reset=function(){b.lite=0;b.busy=0;put()};
+q.again=function(){var n=Date.now();if(b.t&&n-b.t<30000)return false;b.t=n;put();location.reload();return true};
+q.fail=function(text,why){if(q.dead)return;q.dead=true;b.busy=0;put();P.hidden=false;document.body.setAttribute('data-nogl','1');P.getElementsByTagName('p')[0].innerHTML=text;var v=/OS (\d+[_.]\d+)/.exec(navigator.userAgent);P.getElementsByTagName('small')[0].textContent=(why||'')+(v?' / iOS '+v[1].replace('_','.'):'')};
+P.getElementsByTagName('button')[0].onclick=function(){location.reload()};
+window.addEventListener('error',function(e){if(!q.ok)q.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.',String(e.message||'파일을 못 받음').slice(0,90))},true);
+window.addEventListener('unhandledrejection',function(e){if(!q.ok)q.fail('여는 중에 멈췄어요.<br>다시 열어도 같으면 이 화면을 찍어 보내 주세요.',String(e.reason&&e.reason.message||e.reason).slice(0,90))});
+window.addEventListener('pagehide',function(){b.busy=0;put()});
+setTimeout(function(){if(!q.ok)q.fail('여는 데 너무 오래 걸려요.<br>연결을 확인하고 다시 열어 주세요.','시간 초과')},45000);
+})();
+</script>
+<script nomodule>__boot.fail('브라우저 버전이 낮아서 열 수 없어요.<br>업데이트한 뒤 열어 주세요.','옛 브라우저')</script>
+<script type="module" src="./app.js?v=1798595342"></script>
+</body>
+</html>

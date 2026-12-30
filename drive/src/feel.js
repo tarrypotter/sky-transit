@@ -15,7 +15,7 @@ export class Feel {
   /* q 손의 위치 -1~1, free 손을 놓음, quick 차마다의 핸들 빠르기 */
   wheel(q, v, dt, free, quick = 1, rim = false, tap = false) {
     if (rim) { const z = dead(v); q = Math.sign(q) * Math.max(0, Math.abs(q) - z) / (1 - z); } const g = rim ? rimG(v) : tap ? 1.15 : lerp(1.22, 1.62, clamp((v - 4) / 22, 0, 1)), t = Math.sign(q) * Math.pow(Math.min(Math.abs(q), 1), g), w = this.w;
-    if (free) { const k = v < 0.4 ? 0.7 : lerp(this.key ? 3.4 : 1.7, 6.2, clamp(v / 15, 0, 1)) * this.back; this.w = damp(w, 0, k, dt); if (Math.abs(this.w) < 0.002) this.w = 0; return this.w; }
+    if (free) { const k = v < 0.4 ? 0.7 : lerp(this.key ? 3.6 : 2.6, 6.4, clamp(v / 15, 0, 1)) * this.back; this.w = damp(w, 0, k, dt); if (Math.abs(this.w) < 0.002) this.w = 0; return this.w; }
     this.key = tap; const out = t * w >= 0 && Math.abs(t) > Math.abs(w), rate = rim ? 26 : (out ? 11 : 15) * quick, most = (rim ? 9 : (out ? lerp(4.6, 3.4, clamp(v / 28, 0, 1)) : 6.5) * quick) * dt; // 핸들을 직접 잡았으면 손을 바로 따라간다
     this.w = w + clamp((t - w) * (1 - Math.exp(-rate * dt)), -most, most); return this.w;
   }

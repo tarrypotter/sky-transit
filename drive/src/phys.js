@@ -72,4 +72,4 @@ export class Car {
   }
 }
 /* 굽이에 맞는 속도 */
-export function curveSpeed(road, s, v, lat, brake = 2.4, ahead = 140) { let best = 99; const o = {}; for (let q = 0; q < ahead; q += 6) { road.at(s + q, o); const k = Math.abs(o.k); const vc = Math.sqrt(lat / Math.max(k, 0.0004)); best = Math.min(best, Math.sqrt(vc * vc + 2 * brake * Math.max(0, q - v * 0.35))); } return best; }
+export function curveSpeed(road, s, v, lat, brake = 2.4, ahead = 140, d = 0) { let best = 99; const o = {}; for (let q = 0; q < ahead; q += 6) { road.at(s + q, o); const k = Math.abs(o.k) / clamp(1 - o.k * d, 0.5, 1.6); const vc = Math.sqrt(lat / Math.max(k, 0.0004)); best = Math.min(best, Math.sqrt(vc * vc + 2 * brake * Math.max(0, q - v * 0.35))); } return best; }

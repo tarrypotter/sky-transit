@@ -102,7 +102,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #pace button{width:50px;height:52px;display:grid;place-items:center}#pace button:disabled{opacity:.3}#pace svg{width:22px;height:22px;stroke-width:2.6}
 #pace div{min-width:76px;text-align:center;white-space:nowrap}#pace b{display:block;font-size:18px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}#pace span{display:block;font-size:12.5px;line-height:1.2}
 .self #blinks{display:none}
-@media (max-width:559px){#pace{top:calc(var(--t) + 142px)}.self #hint p{top:calc(var(--t) + 206px)}}
+@media (max-width:559px){#pace{top:calc(var(--t) + 150px)}.self #hint p{top:calc(var(--t) + 212px)}}
+@media (max-aspect-ratio:1/1){body:not(.keys) #speed{bottom:calc(var(--b) + 40px + clamp(136px,41vw,176px))}}
 #back{position:absolute;left:50%;top:34%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;min-height:52px;padding:0 24px;border-radius:4px;white-space:nowrap}
 #speed{position:absolute;left:50%;bottom:calc(var(--b) + 16px);transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 #speed b{font-size:46px;font-weight:800;line-height:1;display:block;font-variant-numeric:tabular-nums}
@@ -129,7 +130,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #wheel .w0{stroke:rgba(255,255,255,.5);stroke-width:15}#wheel .w2{stroke:#1b1e21;stroke-width:12}#wheel .w1{fill:#24282c;stroke:rgba(255,255,255,.28);stroke-width:1.5}#wheel .w3{fill:#14171a;stroke:rgba(255,255,255,.35);stroke-width:1.5}#wheel .w4{stroke:#fff;stroke-width:12}
 .btn #wheel{bottom:calc(var(--b) + 114px)}.keys .btn #wheel{bottom:calc(var(--b) + 16px)}
 .rim #around{bottom:calc(var(--b) + 34px + clamp(136px,41vw,176px))}
-@media (min-aspect-ratio:1/1){#wheel{width:clamp(136px,38vh,210px);height:clamp(136px,38vh,210px)}.rim #around{bottom:calc(var(--b) + 16px);left:calc(var(--l) + 30px + clamp(136px,38vh,210px))}}
+@media (min-aspect-ratio:1/1){#wheel{width:clamp(150px,41vh,210px);height:clamp(150px,41vh,210px)}.rim #around{bottom:calc(var(--b) + 16px);left:calc(var(--l) + 30px + clamp(150px,41vh,210px))}}
 #pedals i{position:relative;display:block;margin:14px 13px;height:calc(100% - 28px);background:repeating-linear-gradient(0deg,rgba(255,255,255,.72) 0 4px,transparent 4px 13px)}
 #pedals .down,#arrows .down{background:rgba(255,255,255,.34);transform:perspective(200px) rotateX(16deg) scale(.96)}
 #arrows{position:absolute;left:calc(var(--l) + 16px);bottom:calc(var(--b) + 16px);display:flex;gap:12px}

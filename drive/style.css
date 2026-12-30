@@ -170,7 +170,7 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
 .seg .sg[aria-pressed=true]{background:#16181a;color:#f4f1ea}
 .set input{width:100%;height:32px;accent-color:#16181a;touch-action:none}
 .hand{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}.hand .ti{font-size:18px;margin:0}.hand .seg{grid-column:1/-1;margin:10px 0 4px}.sg.re{min-height:44px;padding:0 2px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
-.sl{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;padding:9px 0 3px}.sl b{font-weight:700;font-size:16px}.sl output{font-weight:700;font-variant-numeric:tabular-nums}.set .sl input{grid-column:1/-1;height:40px;margin:0;touch-action:pan-y}.sl i{font-style:normal;font-size:13px;line-height:1;opacity:.72}.sl i:last-child{text-align:right}
+.sl{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;padding:9px 0 3px}.sl b{font-weight:700;font-size:16px}.sl output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.set .sl input{grid-column:1/-1;height:40px;margin:0;touch-action:pan-y}.sl i{font-style:normal;font-size:13px;line-height:1;opacity:.72}.sl i:last-child{text-align:right}
 .how{font-size:14.5px;font-weight:500;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
 .how dt{font-weight:800}.how dd{margin:0}
 #result{width:min(460px,calc(100vw - 32px - var(--l) - var(--r)))}

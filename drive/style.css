@@ -85,6 +85,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #stat~.hb.wide{margin-left:0}#stat[hidden]~.hb.wide{margin-left:auto}
 #stat{flex:1;text-align:center;min-width:0;text-shadow:0 1px 6px rgba(0,0,0,.75);font-variant-numeric:tabular-nums}
 #stat b{display:block;white-space:nowrap;font-size:clamp(21px,6.4vw,26px);font-weight:800;line-height:1.1}
+#stat.cut b{animation:cut 1.1s}@keyframes cut{0%,60%{color:#ffb4a2;transform:scale(1.12)}}
 #stat span{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stat i{display:block;height:4px;background:rgba(255,255,255,.35);margin:7px auto 0;max-width:260px}
 #stat s{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}

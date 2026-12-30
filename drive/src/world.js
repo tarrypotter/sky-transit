@@ -237,7 +237,7 @@ export class World {
     U.uLamp.value.set(this.c.lamp || 32, this.road.half + this.c.shoulder - 0.6 + 0.0, 8.6, city ? (time === 'night' ? 36 : n > 0.25 ? 13 : 0) : 0);
     this.uB.value.set(time === 'night' ? 1 : n * 0.9, time === 'night' ? 1.35 : n * 1.6, time === 'night' ? 1.25 : 0.3 + n);
     this.pointMat.uniforms.gain.value = time === 'night' ? 1 : n > 0.25 ? 0.75 : 0.0;
-    if (this.sea.visible) { const u = this.seaMat.uniforms; u.hor.value.copy(sky.u.hor.value); u.top.value.copy(sky.u.mid.value); u.sunC.value.copy(sky.u.sunC.value).multiplyScalar(sky.over ? 0 : time === 'night' ? 0.5 : 1); }
+    if (this.sea.visible || this.road.map) { const u = this.seaMat.uniforms; u.hor.value.copy(sky.u.hor.value); u.top.value.copy(sky.u.mid.value); u.sunC.value.copy(sky.u.sunC.value).multiplyScalar(sky.over ? 0 : time === 'night' ? 0.5 : 1); }
   }
   clear() { for (const [, c] of this.chunks) this.drop(c); this.chunks.clear(); this.job = null; }
   drop(c) { this.root.remove(c.g); if (c.train) this.trains = (this.trains || []).filter((f) => f !== c.train); if (c.spin) this.spin = this.spin.filter((b) => !c.spin.includes(b)); c.g.traverse((o) => { if (o.isInstancedMesh && o.geometry.userData.part) { const g = o.geometry; g.index = null; for (const k in g.attributes) if (!g.attributes[k].isInstancedBufferAttribute) delete g.attributes[k]; g.dispose(); } if (o.userData.own && o.geometry) o.geometry.dispose(); if (o.userData.mat) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }

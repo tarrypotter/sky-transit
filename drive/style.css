@@ -199,6 +199,7 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
   .go{min-height:48px;font-size:16px;padding:0 20px}
   .pick{bottom:calc(var(--b) + 8px);gap:8px 20px}#roads button{width:96px;height:56px}#roads button span{font-size:12px;padding:10px 6px 4px}.head h2{font-size:min(12vh,46px)}.head p{font-size:13.5px}
   #spec{gap:0 14px;padding:0;border:0}#spec dd{font-size:16px}#spec dt{font-size:11.5px}
+  #pace{right:auto;left:calc(var(--l) + 14px);top:calc(var(--t) + 62px);gap:1px;padding:4px}#why{padding:4px 0 5px}.self #hint p{top:calc(var(--t) + 118px)}
   #turn{top:calc(var(--t) + 62px);padding:6px 14px 6px 10px}
   .row{min-height:42px}.row button{min-height:42px;font-size:15px}
   #best{font-size:13px;margin-bottom:5px}

@@ -10,7 +10,6 @@ import { DOORS, HALF, TOWN } from './line.js';
 
 const V = () => new THREE.Vector3(), HEX = { A: '#f2b705', B: '#1f8a5f' }, INK = { A: '#17191b', B: '#ffffff' }, TAU = Math.PI * 2;
 const DWELL = 6;
-const clock0 = { dawn: 7 * 3600 + 40 * 60, day: 13 * 3600 + 10 * 60, dusk: 18 * 3600 + 5 * 60, night: 21 * 3600 + 20 * 60 };
 
 export class Game {
   constructor(R, o) {
@@ -42,9 +41,9 @@ export class Game {
   led() { const e = this.L.st[this.run ? this.run.c.to : this.L.st.length - 1].name; this.st.fleet.setLed(e, this.cfg.kind === 'bus' ? '광역 전기버스' : '하늘열차'); }
   place(s) { const m = this.me; m.s = s; m.v = 0; m.door = [0, 0]; this.dA = 0; this.st.fleet.pose(m); this.ot.forEach((t, i) => { t.s = Math.min(this.L.len - 40, s + 260 + i * 430); t.v = 9; t.stop = -1; t.wait = 0; this.st.fleet.pose(t); }); this.st.traffic.reset(s, this.o.lite ? 14 : this.o.touch ? 26 : 34); this.snap = true; this.shot = null; }
   /* 운전하기 */
-  drive(c, o) { this.mode = 'drive'; this.auto = false; this.speed = 1; this.run = new Run(this.L, this.Q, c, { wet: this.cfg.wet }, (k, d) => this.on(k, d)); this.place(this.run.s); this.dA = 1; this.setView(o && o.view || 'cab'); this.t0 = clock0[this.cfg.time]; this.led(); this.tellCab(true); }
+  drive(c, o) { this.mode = 'drive'; this.auto = false; this.speed = 1; this.run = new Run(this.L, this.Q, c, { wet: this.cfg.wet }, (k, d) => this.on(k, d)); this.place(this.run.s); this.dA = 1; this.setView(o && o.view || 'cab'); this.led(); this.tellCab(true); }
   /* 구경하기: 끝까지 가면 처음으로 돌아온다 */
-  watch(o = {}) { this.mode = 'watch'; const st = this.L.st, from = o.from ?? 0; this.run = new Run(this.L, this.Q, { id: 'W', route: this.cfg.line, from: Math.min(from, st.length - 2), to: st.length - 1 }, { wet: this.cfg.wet }, (k, d) => this.on(k, d)); this.run.auto = true; this.place(this.run.s); this.dA = 1; this.t0 = clock0[this.cfg.time]; this.setView(o.view || 'auto'); this.led(); this.tellCab(true); }
+  watch(o = {}) { this.mode = 'watch'; const st = this.L.st, from = o.from ?? 0; this.run = new Run(this.L, this.Q, { id: 'W', route: this.cfg.line, from: Math.min(from, st.length - 2), to: st.length - 1 }, { wet: this.cfg.wet }, (k, d) => this.on(k, d)); this.run.auto = true; this.place(this.run.s); this.dA = 1; this.setView(o.view || 'auto'); this.led(); this.tellCab(true); }
   on(k, d) { if (k === 'arrive' && !d.miss) { this.board = 0; this.bi = this.run.i; } if (k === 'wave') this.wave = 2.4; if (k === 'done' && this.mode === 'watch') { this.ev('loop'); return; } this.ev(k, d); }
   setView(v) { this.view = v; this.snap = true; this.yaw = this.pit = 0; this.zoom = 1; this.shot = null; }
   views() { return this.mode === 'drive' ? ['cab', 'chase', 'side', 'top'] : ['auto', 'chase', 'side', 'seat', 'cab', 'top', 'cut', 'free']; }
@@ -91,7 +90,7 @@ export class Game {
     const at = r.phase === 'ready' || r.phase === 'stop', key = r.i + '/' + at; if (key !== this.sk || force) { this.sk = key; const q = L.st[at ? r.i : r.next]; this.sal.draw({ hue: this.hex, ink: this.ink, at, next: q.name, en: q.en, end: L.st[r.c.to].name, side: '왼쪽 문' }); }
   }
   /* 화면에 보여 줄 값 */
-  state() { const r = this.run, L = this.L; if (!r) return null; const at = r.phase !== 'run', a = L.st[r.i].s, b = r.goal(), nx = r.ahead(200), T = Math.floor(this.t0 + r.clock), h = Math.floor(T / 3600) % 24, mi = Math.floor(T / 60) % 60, z = (n) => String(n).padStart(2, '0'); return { at, phase: r.phase, kmh: r.v * KMH, lim: r.limit(), nx: nx && { d: nx.s0 - r.s, v: nx.v }, dist: b - r.s, sec: Math.round(r.par - r.leg), prog: at ? 0 : clamp((r.s - a) / (b - a), 0, 1), clock: z(h) + ':' + z(mi), notch: r.notch, eb: r.eb, i: r.i, next: r.next, name: L.st[r.next].name, here: L.st[r.i].name, adv: r.auto ? 0 : advise(r), door: r.door, auto: r.auto, s: r.s, grade: L.at(r.s, this.o3).gr }; }
+  state() { const r = this.run, L = this.L; if (!r) return null; const at = r.phase !== 'run', a = L.st[r.i].s, b = r.goal(), nx = r.ahead(200), now = new Date(), z = (n) => String(n).padStart(2, '0'); return { at, phase: r.phase, kmh: r.v * KMH, lim: r.limit(), nx: nx && { d: nx.s0 - r.s, v: nx.v }, dist: b - r.s, sec: Math.round(r.par - r.leg), prog: at ? 0 : clamp((r.s - a) / (b - a), 0, 1), clock: z(now.getHours()) + ':' + z(now.getMinutes()), notch: r.notch, eb: r.eb, i: r.i, next: r.next, name: L.st[r.next].name, here: L.st[r.i].name, adv: r.auto ? 0 : advise(r), door: r.door, auto: r.auto, s: r.s, grade: L.at(r.s, this.o3).gr }; }
   sound() { const r = this.run, L = this.L, s = this.me.s, a = r && r.v > 0.05 ? (r.eb ? -1 : r.notch / 4) : r && r.notch > 0 ? r.notch / 4 : 0; return { v: this.me.v * Math.min(1, this.speed), a: 0, power: a, k: this.k, tun: this.dark, inside: this.kind() === 'in', wet: this.cfg.wet && this.cfg.season !== 'winter' ? 1 : 0, town: 0.35 + 0.65 * L.mixZ(s, TOWN), bus: this.cfg.kind === 'bus', st: L.st.some((q) => Math.abs(q.s - s) < HALF) ? 1 : 0 }; }
 
   /* ── 카메라 ── */

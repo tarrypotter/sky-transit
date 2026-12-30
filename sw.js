@@ -1,5 +1,5 @@
 /* 하늘정거장: 한 번 열어 두면 연결이 없어도 열린다. 새 버전은 다음에 열 때 바뀐다 */
-const V = '3.0.0', VERSION = 'skytrain-v' + V;
+const V = '3.0.1', VERSION = 'skytrain-v' + V;
 const SHELL = ['./', './style.css?v=' + V, './app.js?v=' + V, './fonts/text.woff2', './fonts/num.woff2', './manifest.webmanifest', './icon-192.png?v=3', './apple-touch-icon.png?v=3'];
 const ROOT = new URL('./', self.location).pathname, MINE = new Set(SHELL.map((u) => new URL(u, self.location).href)), INDEX = new URL('./', self.location).href;
 

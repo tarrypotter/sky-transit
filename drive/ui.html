@@ -18,7 +18,7 @@
 <link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/plate-n.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?t=1798599203051">
+<link rel="stylesheet" href="./style.css?t=1798599278050">
 <meta name="robots" content="noindex"><style>#gl{background:#333 url(./og.jpg?2) center/cover}</style></head>
 <body data-screen="boot">
 <canvas id="gl" aria-label="운전 화면"></canvas>
@@ -84,6 +84,6 @@ setTimeout(function(){if(!q.ok)q.fail('여는 데 너무 오래 걸려요.<br>�
 })();
 </script>
 <script nomodule>__boot.fail('사파리 버전이 낮아서 열 수 없어요.<br>아이폰 설정에서 업데이트한 뒤 열어 주세요.','옛 브라우저')</script>
-<script type="module" src="./ui.js?t=1798599203051"></script>
+<script type="module" src="./ui.js?t=1798599278050"></script>
 <script>const q=new URLSearchParams(location.search);if(q.get('fresh')!==null)localStorage.removeItem('unjeonseok.v1');let i=0;const seq=(q.get('seq')||'').split(',').filter(Boolean);const step=()=>{const s=seq[i++];if(!s)return;if(s==='fin'){const g=__drive.game;g.finish(g.mode==='test'?{acc:3.12,brk:37.7,sla:16.3,miss:1}:g.mode==='coffee'?{time:171.3,cup:.64}:{time:131.24});return setTimeout(step,2200)}if(s==='trip'){__drive.game.finish({time:2222,trip:1,km:31.2,hits:1,safe:{pt:71,man:900,all:1000,log:{speed:2,blink:1,brake:1,hit:1}}});return setTimeout(step,2200)}if(s==='man'){__drive.S.shift='man';return step()}if(s==='wheel'){__drive.S.steer='wheel';return step()}if(s==='lab'){const L={};['solgae','gureum','beom','bawi','baram','goyo'].forEach((k,i)=>L[k]={acc:5+i*.7,brk:40+i,sla:15+i*.4});__drive.S.lab=L;return step()}const e=/^\d+$/.test(s)?null:document.querySelector(s.startsWith('@')?'[data-id="'+s.slice(1)+'"]':s.startsWith('.')||s.startsWith('#')?s:'.scr:not([hidden]) [data-act="'+s+'"],dialog[open] [data-act="'+s+'"]');e&&e.click();setTimeout(step,/^\d+$/.test(s)?+s:260)};setTimeout(step,900)</script></body>
 </html>

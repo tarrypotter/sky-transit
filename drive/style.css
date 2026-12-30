@@ -70,7 +70,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #froms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--r)*-1 - 20px);touch-action:pan-x}
 #froms::-webkit-scrollbar{display:none}
 #best{font-size:14px;min-height:1.45em;opacity:.86;margin:2px 0 8px;font-variant-numeric:tabular-nums}
-#road .go{background:var(--pick,#ffd34d);color:#15130c}
+#road .go{text-shadow:none;background:var(--pick,#ffd34d);color:#15130c}
 
 #load{position:absolute;inset:0;background:var(--wall);display:grid;place-content:center;justify-items:center;gap:26px;z-index:5}
 #load b{font:italic 900 clamp(48px,15vmin,120px)/1 'Plate Narrow','Gasoek One',sans-serif;color:var(--ink);letter-spacing:0}
@@ -169,10 +169,10 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
   #names{grid-column:1/-1;margin:0 calc(var(--r)*-1 - 28px) 0 calc(var(--l)*-1 - 28px);padding:0 calc(var(--r) + 18px) 0 calc(var(--l) + 18px)}
   .about p{min-height:0}#spec{border:0;padding:0;gap:0 20px}
   .top{padding-left:calc(var(--l) + 28px);padding-right:calc(var(--r) + 20px)}
-  #photo{background-size:cover;background-position:center}#photo img{height:100%}#photo::after{background:linear-gradient(0deg,rgba(8,10,12,.92) 0,rgba(8,10,12,.8) 14%,rgba(8,10,12,.56) 28%,rgba(8,10,12,.3) 42%,rgba(8,10,12,.11) 56%,rgba(8,10,12,.03) 66%,rgba(8,10,12,0) 76%),linear-gradient(270deg,rgba(8,10,12,.8) 0,rgba(8,10,12,.74) 14%,rgba(8,10,12,.56) 26%,rgba(8,10,12,.33) 37%,rgba(8,10,12,.15) 47%,rgba(8,10,12,.05) 57%,rgba(8,10,12,0) 68%)}
+  #photo{background-size:cover;background-position:center}#photo img{height:100%}#photo::after{background:linear-gradient(0deg,rgba(8,10,12,.92) 0,rgba(8,10,12,.8) 14%,rgba(8,10,12,.56) 28%,rgba(8,10,12,.3) 42%,rgba(8,10,12,.11) 56%,rgba(8,10,12,.03) 66%,rgba(8,10,12,0) 76%),radial-gradient(ellipse 112% 92% at 100% 100%,rgba(8,10,12,.84) 0,rgba(8,10,12,.76) 22%,rgba(8,10,12,.58) 36%,rgba(8,10,12,.34) 49%,rgba(8,10,12,.14) 61%,rgba(8,10,12,.04) 71%,rgba(8,10,12,0) 80%)}
   .pick{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 24px}
   .head{grid-column:1;grid-row:1}.head h2{font-size:clamp(40px,11vh,92px)}
-  #roads{grid-column:1/-1;grid-row:2}.opts{grid-column:2;grid-row:1;padding-left:0;min-width:min(330px,46vw);max-width:58vw}#modes{flex-wrap:nowrap}
+  #roads{grid-column:1/-1;grid-row:2}.opts{grid-column:2;grid-row:1;padding-left:0;min-width:min(330px,46vw);text-shadow:0 1px 8px rgba(0,0,0,.55);max-width:58vw}#modes{flex-wrap:nowrap}
   #roads button{width:132px;height:80px}
 }
 @media (min-aspect-ratio:1/1) and (max-height:480px){

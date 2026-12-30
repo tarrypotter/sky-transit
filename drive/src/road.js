@@ -159,9 +159,13 @@ export class RealRoad {
   ensure() {} get length() { return this.X.length * DS; }
   prof(s) { return PROFS[this.map.p[clamp(Math.floor(s / CHUNK), 0, this.map.p.length - 1)]]; }
   edge(s) { const k = Math.floor(s / CHUNK), f = s - k * CHUNK, p = this.prof(s), E = (q) => q.half + q.shoulder; let e = E(p); if (f < 30) e = lerp((E(this.prof(s - CHUNK)) + e) / 2, e, smooth(0, 30, f)); else if (f > CHUNK - 30) e = lerp(e, (E(this.prof(s + CHUNK)) + e) / 2, smooth(CHUNK - 30, CHUNK, f)); return e; } // 차로 수가 바뀌는 곳은 서서히 넓어지거나 좁아진다
+  /* 시내 길이 되는 정도. 바뀌는 곳에서는 서서히 */
+  cityW(s) { const k = Math.floor(s / CHUNK), f = s - k * CHUNK, C = (q) => (this.prof(q).kind === 'city' ? 1 : 0), m = C(s); if (f < 30) return lerp((C(s - CHUNK) + m) / 2, m, smooth(0, 30, f)); if (f > CHUNK - 30) return lerp(m, (C(s + CHUNK) + m) / 2, smooth(CHUNK - 30, CHUNK, f)); return m; }
+  shift(s) { const w = this.cityW(s), k = Math.floor(s / CHUNK), f = s - k * CHUNK, d = f < 40 ? this.prof(s - CHUNK) !== this.prof(s) : f > CHUNK - 40 ? this.prof(s + CHUNK) !== this.prof(s) : false; return w * 4.6 + (d ? 2.2 : 0); }
   name(s) { let n = ''; for (const [a, b] of this.map.r) { if (a > s) break; n = b; } return n; }
   next(s) { for (const [a, d, n] of this.map.t) if (a > s + 5) return { m: a - s, dir: d, name: n }; return null; }
   ground(s, d) { const G = this.map.g, k = clamp(s / CHUNK, 0, this.map.p.length - 0.001), i = Math.floor(k), t = k - i; const row = (r, j) => G[r * 10 + j] / 2, v = (j) => lerp(row(i, j), row(i + 1, j), t); if (d <= GD[0]) return v(0); if (d >= GD[9]) return v(9); let j = 0; while (GD[j + 1] < d) j++; return lerp(v(j), v(j + 1), smooth(GD[j], GD[j + 1], d)); }
+  shops(a, b, sd) { const S = this.map.e ? this.map.e.sh : [], o = []; for (let i = 0; i < S.length; i += 3) { if (S[i] > b) break; if (S[i] >= a && S[i + 1] === sd) o.push(S[i + 2]); } return o; }
   clear(k) { const n = this.map.p.length; return !!this.map.goal && k >= n - 4 && k <= n - 2; } // 도착하는 곳 앞은 가리는 것 없이
   side(k, sd) { return this.map.u[clamp(k, 0, this.map.p.length - 1) * 2 + (sd > 0 ? 1 : 0)]; }
   bridgeDepth() { return 8; }
@@ -243,7 +247,7 @@ export class Road {
   height(x, z, gi) {
     const c = this.c, i0 = gi === undefined ? this.index(z) : gi;
     const off = Math.abs(x - this.X[i0]);
-    const W = Math.min(90, Math.ceil(off / DS) + 3), step = off > 60 ? 4 : off > 24 ? 2 : 1;
+    const W = Math.min(90, Math.ceil(off / DS * 1.5) + 8), step = off > 60 ? 4 : off > 24 ? 2 : 1;
     let best = 1e12, bi = i0, wy = 0, ws = 0;
     for (let j = Math.max(0, i0 - W); j <= Math.min(this.X.length - 1, i0 + W); j += step) {
       const a = x - this.X[j], b = z - this.Z[j], q = a * a + b * b;
@@ -252,16 +256,16 @@ export class Road {
     }
     const y = wy / ws, th = this.T[bi];
     const side = (x - this.X[bi]) * Math.cos(th) + (z - this.Z[bi]) * Math.sin(th) >= 0 ? 1 : -1;
-    const D = Math.sqrt(best), s = bi * DS, pf = this.map ? this.prof(s) : null, edge = pf ? this.edge(s) + (pf.kind === 'city' ? 4.6 : 0) : this.half + c.shoulder;
+    const D = Math.sqrt(best), s = bi * DS, pf = this.map ? this.prof(s) : null, kk = Math.max(Math.abs(this.K[Math.max(0, bi - 7)]), Math.abs(this.K[bi]), Math.abs(this.K[Math.min(this.K.length - 1, bi + 7)]) || 0), edge = pf ? this.edge(s) + this.shift(s) + clamp((kk - 0.012) * 190, 0, 8) : this.half + c.shoulder;
     const e = D - edge;
     const inT = this.zoneW(s, 'tunnel', 2) > 0;
     if (e <= (inT ? 2.4 : 0.3)) {
-      let h = y - 0.35;
+      let h = y - 0.35 - (pf ? Math.max(0, side * D * clamp(this.K[bi] * 5 * lerp(1, 0.08, this.cityW(s)), -0.04, 0.04)) : 0);
       const bz = this.zoneW(s, 'bridge', 14); if (bz > 0) h -= bz * this.bridgeDepth();
       return h;
     }
-    let h = pf ? y + smooth(1, 34, e) * this.ground(s, side * D) + (pf.kind === 'city' ? 0.1 : smooth(1, 9, e) * (fbm2(x * 0.02, z * 0.02, 3) * 2 - 0.4)) : c.profile(side * e, x, z, y); if (pf && this.wet.has(Math.floor(s / CHUNK))) h = Math.min(h, y - 11 * smooth(0, 12, e));
-    h = lerp(y - 0.35, h, inT ? 1 : smooth(0.2, 1.6, e));
+    let h = pf ? y + smooth(1, 34, e) * this.ground(s, side * D) + lerp(smooth(1, 9, e) * (fbm2(x * 0.02, z * 0.02, 3) * 2 - 0.4), 0.1, this.cityW(s)) : c.profile(side * e, x, z, y); if (pf && this.wet.has(Math.floor(s / CHUNK))) h = Math.min(h, y - 11 * smooth(0, 12, e));
+    h = lerp(y - 0.35 - (pf ? clamp(Math.abs(this.K[bi]) * 40, 0, 0.45) : 0), h, inT ? 1 : smooth(0.2, 1.6, e));
     const bz = this.zoneW(s, 'bridge', 22); if (bz > 0) h = lerp(h, Math.min(h, y - this.bridgeDepth()), bz * smooth(140, 40, e));
     const tz = this.zoneW(s, 'tunnel', 2); if (tz > 0) h = lerp(h, Math.max(h, y + 15 + fbm2(x * 0.02, z * 0.02, 3) * 10), tz);
     return h;

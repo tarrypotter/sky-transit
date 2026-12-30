@@ -82,7 +82,7 @@ const nameOf = (id) => (CARS.find((c) => c.id === id) || {}).name || '';
 function roads() { push(); go('road'); roadUI(true); }
 
 /* 주행 */
-const maps = {}; async function mapOf(k) { if (!maps[k]) { const r = await fetch(`./map/${k}.json?v=2`); if (!r.ok) throw new Error(r.status); maps[k] = await r.json(); } return maps[k]; }
+const maps = {}; async function mapOf(k) { if (!maps[k]) { const r = await fetch(`./map/${k}.json?v=3`); if (!r.ok) throw new Error(r.status); maps[k] = await r.json(); } return maps[k]; }
 function tell(t) { const e = $('#best'); e.textContent = t; }
 async function drive(again) {
   said = {}; say(' ', true);

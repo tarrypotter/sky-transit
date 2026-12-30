@@ -146,6 +146,7 @@ const PROFS = [
   PR({ key: 'r0', kind: 'city', limit: 30, lanes: 1, laneW: 3.2, shoulder: 0.6, lamp: 32, cls: 3, tSpeed: 8.5 }), PR({ key: 'r1', kind: 'city', limit: 50, lanes: 2, laneW: 3.2, shoulder: 0.6, lamp: 32, cls: 3, tSpeed: 12 }), PR({ key: 'r2', kind: 'city', limit: 50, lanes: 3, laneW: 3.2, shoulder: 0.6, lamp: 32, cls: 3, tSpeed: 13.5 }),
   PR({ key: 'r3', kind: 'highway', limit: 70, lanes: 2, laneW: 3.4, median: 1.6, shoulder: 1.8, cls: 2, tSpeed: 18 }), PR({ key: 'r4', kind: 'highway', limit: 80, lanes: 3, laneW: 3.4, median: 1.8, shoulder: 1.8, lamp: 32, cls: 2, tSpeed: 20 }),
   PR({ key: 'r5', kind: 'highway', limit: 100, lanes: 2, laneW: 3.6, median: 2.4, shoulder: 2.8, cls: 2, tSpeed: 26 }), PR({ key: 'r6', kind: 'highway', limit: 100, lanes: 3, laneW: 3.6, median: 2.4, shoulder: 2.8, cls: 2, tSpeed: 26 }), PR({ key: 'r7', kind: 'ramp', limit: 50, lanes: 1, laneW: 3.9, shoulder: 1.8, cls: 4, oneway: true, tSpeed: 13 }),
+  PR({ key: 'r8', kind: 'highway', limit: 80, lanes: 3, laneW: 3.4, median: 5.6, shoulder: 1.8, lamp: 32, cls: 2, tSpeed: 20, bike: 1 }), // 가운데로 자전거길이 지나는 세종로
 ];
 for (const q of PROFS) q.half = q.lanes * q.laneW + q.median / 2;
 const GD = [-520, -300, -160, -80, -35, 35, 80, 160, 300, 520];
@@ -153,12 +154,18 @@ export class RealRoad {
   constructor(map) {
     this.map = map; this.id = 'real'; this.end = map.goal ? (map.p.length - 2) * CHUNK + 40 : map.len - 30; const N = Math.floor(map.len / DS) + 40, cum = (a) => { let v = 0; return a.map((q) => (v += q)); }, h = cum(map.h), y = cum(map.y), cub = (A, i, t) => { const n = A.length - 1, a = A[clamp(i - 1, 0, n)], b = A[clamp(i, 0, n)], c = A[clamp(i + 1, 0, n)], d = A[clamp(i + 2, 0, n)]; return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); };
     this.X = new Float32Array(N); this.Y = new Float32Array(N); this.Z = new Float32Array(N); this.T = new Float32Array(N); this.K = new Float32Array(N); this.G = new Float32Array(N); let x = 0, z = 0; for (let i = 0; i < N; i++) { const f = i / 4, a = Math.floor(f), g = i / 8, b = Math.floor(g); this.T[i] = cub(h, a, f - a) / 1000; this.Y[i] = cub(y, b, g - b) / 10; }
-    for (let i = 0; i < N; i++) { const n = Math.min(i + 1, N - 1), p = Math.max(i - 1, 0); this.K[i] = (this.T[n] - this.T[p]) / ((n - p) * DS); this.G[i] = (this.Y[n] - this.Y[p]) / ((n - p) * DS); this.X[i] = x; this.Z[i] = z; const m = (this.T[i] + this.T[n]) / 2; x += Math.sin(m) * DS; z -= Math.cos(m) * DS; }
-    this.zones = map.z.map(([type, s0, s1]) => ({ type, s0, s1, dir: 0 })); this.xs = new Set(map.x); this.wet = new Set(map.w); this.bi = []; let q = 0; for (const n of map.c) { this.bi.push(q); q += n; } this.bi.push(q); const raw = atob(map.b), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i); this.B = new Int16Array(u8.buffer); this.c = this.prof(0); this.half = this.c.half;
+    this.zones = map.z.map(([type, s0, s1]) => ({ type: type === 'under' ? 'tunnel' : type, under: type === 'under', s0, s1, dir: 0 })); this.D = new Float32Array(N); for (const q of this.zones) if (q.under) for (let i = Math.max(0, Math.floor((q.s0 - 140) / DS)); i < Math.min(N, (q.s1 + 140) / DS); i++) this.D[i] = Math.max(this.D[i], 6.4 * smooth(q.s0 - 136, q.s0 - 4, i * DS) * (1 - smooth(q.s1 + 4, q.s1 + 136, i * DS))); for (let i = 0; i < N; i++) this.Y[i] -= this.D[i]; for (let i = 0; i < N; i++) { const n = Math.min(i + 1, N - 1), p = Math.max(i - 1, 0); this.K[i] = (this.T[n] - this.T[p]) / ((n - p) * DS); this.G[i] = (this.Y[n] - this.Y[p]) / ((n - p) * DS); this.X[i] = x; this.Z[i] = z; const m = (this.T[i] + this.T[n]) / 2; x += Math.sin(m) * DS; z -= Math.cos(m) * DS; }
+    this.xs = new Set(map.x); this.wet = new Set(map.w); this.bi = []; let q = 0; for (const n of map.c) { this.bi.push(q); q += n; } this.bi.push(q); const raw = atob(map.b), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i); this.B = new Int16Array(u8.buffer); this.c = this.prof(0); this.half = this.c.half;
   }
+  tollW(s) { const t = this.map.e && this.map.e.tg; if (!t) return 0; let w = 0; for (const a of t) { const c = Math.floor(a / CHUNK) * CHUNK + clamp(a % CHUNK, 20, 76); w = Math.max(w, 1 - smooth(20, 24, Math.abs(s - c))); } return w; }
+  dip(s) { const f = clamp(s / DS, 0, this.D.length - 2), i = Math.floor(f); return lerp(this.D[i], this.D[i + 1], f - i); }
+  /* 먼 산의 높이: 자리마다 둘레를 본 두 겹 */
+  horizon(s, out) { if (!this.H) { if (!this.map.hz) return false; const w = atob(this.map.hz); this.H = new Uint8Array(w.length); for (let i = 0; i < w.length; i++) this.H[i] = w.charCodeAt(i); } const n = this.H.length / 256, f = clamp(s / 1000, 0, n - 1.001), a = Math.floor(f), t = f - a; for (let i = 0; i < 256; i++) out[i] = lerp(this.H[a * 256 + i], this.H[(a + 1) * 256 + i], t); return true; }
   ensure() {} get length() { return this.X.length * DS; }
   prof(s) { return PROFS[this.map.p[clamp(Math.floor(s / CHUNK), 0, this.map.p.length - 1)]]; }
   edge(s) { const k = Math.floor(s / CHUNK), f = s - k * CHUNK, p = this.prof(s), E = (q) => q.half + q.shoulder; let e = E(p); if (f < 30) e = lerp((E(this.prof(s - CHUNK)) + e) / 2, e, smooth(0, 30, f)); else if (f > CHUNK - 30) e = lerp(e, (E(this.prof(s + CHUNK)) + e) / 2, smooth(CHUNK - 30, CHUNK, f)); return e; } // 차로 수가 바뀌는 곳은 서서히 넓어지거나 좁아진다
+  /* 가운데 띠의 너비. 자전거길이 시작하고 끝나는 곳에서 서서히 벌어지고 좁아진다 */
+  med(s) { const k = Math.floor(s / CHUNK), f = s - k * CHUNK, m = this.prof(s).median; if (f < 44) return lerp((this.prof(s - CHUNK).median + m) / 2, m, smooth(0, 44, f)); if (f > CHUNK - 44) return lerp(m, (this.prof(s + CHUNK).median + m) / 2, smooth(CHUNK - 44, CHUNK, f)); return m; }
   /* 시내 길이 되는 정도. 바뀌는 곳에서는 서서히 */
   cityW(s) { const k = Math.floor(s / CHUNK), f = s - k * CHUNK, C = (q) => (this.prof(q).kind === 'city' ? 1 : 0), m = C(s); if (f < 30) return lerp((C(s - CHUNK) + m) / 2, m, smooth(0, 30, f)); if (f > CHUNK - 30) return lerp(m, (C(s + CHUNK) + m) / 2, smooth(CHUNK - 30, CHUNK, f)); return m; }
   shift(s) { const w = this.cityW(s), k = Math.floor(s / CHUNK), f = s - k * CHUNK, d = f < 40 ? this.prof(s - CHUNK) !== this.prof(s) : f > CHUNK - 40 ? this.prof(s + CHUNK) !== this.prof(s) : false; return w * 4.6 + (d ? 2.2 : 0); }
@@ -257,17 +264,19 @@ export class Road {
     const y = wy / ws, th = this.T[bi];
     const side = (x - this.X[bi]) * Math.cos(th) + (z - this.Z[bi]) * Math.sin(th) >= 0 ? 1 : -1;
     const D = Math.sqrt(best), s = bi * DS, pf = this.map ? this.prof(s) : null, kk = Math.max(Math.abs(this.K[Math.max(0, bi - 7)]), Math.abs(this.K[bi]), Math.abs(this.K[Math.min(this.K.length - 1, bi + 7)]) || 0), edge = pf ? this.edge(s) + this.shift(s) + clamp((kk - 0.012) * 190, 0, 8) : this.half + c.shoulder;
-    const e = D - edge;
-    const inT = this.zoneW(s, 'tunnel', 2) > 0;
+    const dip = pf ? this.D[bi] : 0, e = D - edge - Math.min(dip, 1) * 4.6 * (1 - (pf ? this.cityW(s) : 0)), base = y + dip;
+    const tzz = this.zone(s, 'tunnel'), und = !!tzz && tzz.under, inT = !und && this.zoneW(s, 'tunnel', 2) > 0;
+    if (und && e <= 1.6) return base - 0.12;
     if (e <= (inT ? 2.4 : 0.3)) {
       let h = y - 0.35 - (pf ? Math.max(0, side * D * clamp(this.K[bi] * 5 * lerp(1, 0.08, this.cityW(s)), -0.04, 0.04)) : 0);
       const bz = this.zoneW(s, 'bridge', 14); if (bz > 0) h -= bz * this.bridgeDepth();
       return h;
     }
-    let h = pf ? y + smooth(1, 34, e) * this.ground(s, side * D) + lerp(smooth(1, 9, e) * (fbm2(x * 0.02, z * 0.02, 3) * 2 - 0.4), 0.1, this.cityW(s)) : c.profile(side * e, x, z, y); if (pf && this.wet.has(Math.floor(s / CHUNK))) h = Math.min(h, y - 11 * smooth(0, 12, e));
+    let h = pf ? base + smooth(1, 34, e) * this.ground(s, side * D) + lerp(smooth(1, 9, e) * (fbm2(x * 0.02, z * 0.02, 3) * 2 - 0.4), 0.1, this.cityW(s)) : c.profile(side * e, x, z, y); if (pf && this.wet.has(Math.floor(s / CHUNK))) h = Math.min(h, y - 11 * smooth(0, 12, e));
     h = lerp(y - 0.35 - (pf ? clamp(Math.abs(this.K[bi]) * 40, 0, 0.45) : 0), h, inT ? 1 : smooth(0.2, 1.6, e));
     const bz = this.zoneW(s, 'bridge', 22); if (bz > 0) h = lerp(h, Math.min(h, y - this.bridgeDepth()), bz * smooth(140, 40, e));
-    const tz = this.zoneW(s, 'tunnel', 2); if (tz > 0) h = lerp(h, Math.max(h, y + 15 + fbm2(x * 0.02, z * 0.02, 3) * 10), tz);
+    if (pf) { const tw = this.tollW(s); if (tw > 0) h = lerp(h, y - 0.2, tw * (1 - smooth(17, 26, e))); }
+    const tz = und ? 0 : this.zoneW(s, 'tunnel', 2); if (tz > 0) h = lerp(h, Math.max(h, y + 15 + fbm2(x * 0.02, z * 0.02, 3) * 10), tz);
     return h;
   }
   bridgeDepth() { return this.id === 'coast' ? 40 : 22; }

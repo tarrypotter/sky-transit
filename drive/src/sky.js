@@ -33,7 +33,7 @@ vec3 fogColor(vec3 dir){ float g=max(dot(normalize(dir),uSun),0.); return mix(uF
 `;
 
 const SKYF = /* glsl */`
-varying vec3 vDir; uniform vec3 top,mid,hor,glow,gnd,sunC; uniform float stars,cloud,uTime,overcast,ridge,ridge2,sea,sunDisk; uniform vec3 ridgeC;
+varying vec3 vDir; uniform vec3 top,mid,hor,glow,gnd,sunC; uniform float stars,cloud,uTime,overcast,ridge,ridge2,sea,sunDisk; uniform vec3 ridgeC; uniform sampler2D hzT; uniform float hzK;
 ${COMMON}
 float h1(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -54,7 +54,10 @@ void main(){
   c=mix(c,mix(hor*.86,mid*.75+hor*.15,smoothstep(0.,.8,y)),overcast);
   // 겹겹이 멀어지는 산
   float az=atan(d.x,-d.z);
-  for(int i=0;i<3;i++){ float fi=float(i); float a=az*(3.2+fi*2.1)+fi*17.3; float hgt=(fb(vec2(a,fi*3.1))*.115+.016)*(1.-fi*.27)*ridge; 
+  if(hzK>.5){ float u=az/6.2831853+.5; // 실제 산: 길에서 바라본 능선
+    for(int i=0;i<2;i++){ float fi=float(i); float t=texture2D(hzT,vec2(u,.75-fi*.5)).r*.255; float tn=y/max(length(d.xz),.001); float k=(fb(vec2(az*(26.+fi*22.),fi*5.+2.))-.5)*(.0075+t*.05)+(fb(vec2(az*90.,fi*3.))-.5)*.003*fi; t=max(t+k*smoothstep(.0,.02,t),0.);
+      float edge=smoothstep(t+.0012,t-.0012,tn)*step(-.02,tn); vec3 rc=mix(ridgeC*(.86+.28*fb(vec2(az*60.,tn*190.))),fogColor(d),(i==0?.74:.42)+.16*smoothstep(t,t*.2,tn)); c=mix(c,rc,edge); } }
+  else for(int i=0;i<3;i++){ float fi=float(i); float a=az*(3.2+fi*2.1)+fi*17.3; float hgt=(fb(vec2(a,fi*3.1))*.115+.016)*(1.-fi*.27)*ridge; 
     float edge=smoothstep(hgt+.0016,hgt-.0016,y)*step(-.02,y); vec3 rc=mix(ridgeC,fogColor(d),.78-fi*.2); c=mix(c,rc,edge); }
   c=mix(c,fogColor(d),smoothstep(.055,-.004,y)*mix(.9,.55,sea));
   if(y<0.) c=mix(fogColor(d),gnd,smoothstep(0.,-.35,y));
@@ -67,7 +70,7 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 export class Sky {
   constructor(renderer) {
     this.renderer = renderer;
-    this.u = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, gnd: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, stars: { value: 0 }, cloud: { value: 0.5 }, overcast: { value: 0 }, ridge: { value: 1 }, ridge2: { value: 1 }, sea: { value: 0 }, sunDisk: { value: 1 }, ridgeC: { value: new THREE.Color(0.1, 0.14, 0.17) }, uTime: U.uTime, uFogA: U.uFogA, uFogS: U.uFogS, uSun: U.uSun, uFogD: U.uFogD };
+    this.u = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, gnd: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, stars: { value: 0 }, cloud: { value: 0.5 }, overcast: { value: 0 }, ridge: { value: 1 }, ridge2: { value: 1 }, hzT: { value: null }, hzK: { value: 0 }, sea: { value: 0 }, sunDisk: { value: 1 }, ridgeC: { value: new THREE.Color(0.1, 0.14, 0.17) }, uTime: U.uTime, uFogA: U.uFogA, uFogS: U.uFogS, uSun: U.uSun, uFogD: U.uFogD };
     this.mat = new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false,
       vertexShader: 'varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position.z=gl_Position.w*.99999; }',
@@ -79,8 +82,10 @@ export class Sky {
     this.sun.castShadow = true;
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x445544, 0.4);
     this.pm = new THREE.PMREMGenerator(renderer);
-    this.env = null;
+    this.env = null; this.hz = new Float32Array(256); const px = new Uint8Array(1024); this.hzPx = px; this.u.hzT.value = new THREE.DataTexture(px, 128, 2, THREE.RGBAFormat); this.u.hzT.value.wrapS = THREE.RepeatWrapping; this.u.hzT.value.magFilter = this.u.hzT.value.minFilter = THREE.LinearFilter; this.u.hzT.value.needsUpdate = true;
   }
+  /* 달린 만큼 먼 산의 모습을 바꾼다 */
+  horizon(road, s) { const k = Math.round(s / 25); if (this._hk === k && this._hr === road) return; this._hk = k; this._hr = road; const ok = road.horizon ? road.horizon(s, this.hz) : false; this.u.hzK.value = ok ? 1 : 0; if (!ok) return; for (let r = 0; r < 2; r++) for (let i = 0; i < 128; i++) { const q = ((1 - r) * 128 + i) * 4; this.hzPx[q] = this.hzPx[q + 1] = this.hzPx[q + 2] = Math.min(255, this.hz[(1 - r) * 128 + i]); this.hzPx[q + 3] = 255; } this.u.hzT.value.needsUpdate = true; }
   shadow(size, range) {
     const s = this.sun.shadow; s.mapSize.set(size, size);
     const c = s.camera; c.left = c.bottom = -range; c.right = c.top = range; c.near = 1; c.far = 160; s.bias = -0.00035; s.normalBias = 0.022; s.radius = 2.2;

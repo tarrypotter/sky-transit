@@ -177,6 +177,7 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
 }
 @media (min-aspect-ratio:1/1) and (max-height:480px){
   #panel{gap:8px 20px;padding-bottom:calc(var(--b) + 10px)}
+  #photo::after{background:linear-gradient(0deg,rgba(8,10,12,.92) 0,rgba(8,10,12,.72) 20%,rgba(8,10,12,.42) 38%,rgba(8,10,12,.14) 56%,rgba(8,10,12,0) 74%),radial-gradient(ellipse 100% 135% at 100% 100%,rgba(8,10,12,.84) 0,rgba(8,10,12,.74) 28%,rgba(8,10,12,.56) 44%,rgba(8,10,12,.3) 58%,rgba(8,10,12,.1) 71%,rgba(8,10,12,0) 84%)}
   #names button{font-size:16px;padding:12px 9px 10px}
   .about h2{font-size:17px}.about p{font-size:13.5px;margin:0}
   #colors button{width:38px;height:44px;padding:8px 4px}#colors{gap:3px}

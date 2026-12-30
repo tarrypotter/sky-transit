@@ -54,7 +54,7 @@ export class Car {
       const vs = Math.max(av, 2.2), sf = Math.atan2(this.vy + this.a * this.r, vs) * (sB || 1) - this.st * (sB || 1) * (sB || 1), sr = Math.atan2(this.vy - this.b * this.r, vs) * (sB || 1); this.slipF = sf; this.slipR = sr;
       const cv = (s, N, m, Fx, cap, k) => { const lat = Math.sqrt(Math.max(0.06, 1 - Math.pow(Fx / cap, 2) * 0.92)); return -m * N * lat * Math.sin(1.42 * Math.atan(k * s)); }; const Yf = cv(sf, Nf, mf, Ff, capF, 13.5), Yr = cv(sr, Nr, mr, Fr, capR, 15.5);
       const drag = 0.5 * 1.2 * d.cd * vx * av + d.m * G * (env.off ? 0.16 : env.dirt ? 0.026 : env.snow ? 0.022 : 0.011) * (hold ? vx * 3 : sB); const cs = Math.cos(this.st), sn = Math.sin(this.st); const X = Ff * cs + Fr - Yf * sn - drag - d.m * G * (env.grade || 0), Y = Yf * cs + Yr + Ff * sn + d.m * G * (env.bank || 0);
-      let ax = X / d.m, ay = Y / d.m; let Mz = this.a * (Yf * cs + Ff * sn) - this.b * Yr;
+      const roll = smooth(0.08, 1.5, av); let ax = X / d.m, ay = Y / d.m * roll; let Mz = (this.a * (Yf * cs + Ff * sn) - this.b * Yr) * roll;
       if (assist > 0.3) { const want = this.st * vx / (this.wb + 0.0024 * vx * vx * this.wb * 0.4), er = clamp(this.r - want, -1.2, 1.2); if (Math.abs(sr) > 0.055 || Math.abs(er) > 0.18) Mz -= er * d.m * 3.6 * assist; }
       const vx1 = vx + (ax + this.vy * this.r) * h; if (hold && this.brk > 0.1) { this.vx *= 0.6; if (Math.abs(this.vx) < 0.03) this.vx = 0; } else if (this.brk > 0.05 && vx1 * vx < 0) this.vx = 0; else this.vx = vx1;
       this.vy += (ay - vx * this.r) * h; this.r += Mz / this.Iz * h; const lo = smooth(4.5, 1.2, av); if (lo > 0) { this.vy = lerp(this.vy, this.vx * Math.tan(this.st) * this.b / this.wb, lo * 0.5); this.r = lerp(this.r, this.vx * Math.tan(this.st) / this.wb, lo * 0.5); }

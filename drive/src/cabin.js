@@ -105,14 +105,23 @@ export function buildCabin(spec, mirrorTex) {
     const rim = new THREE.Mesh(disc(0.97), M.black), q = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ map: mirrorTex, toneMapped: false, color: new THREE.Color(0.8, 0.8, 0.8) })); rim.position.z = 0.0215; q.position.z = 0.0235; g.add(rim, q); g.position.set(s * m.x, m.y, m.z); g.rotation.y = -s * m.ry; root.add(g); }
   for (const k in B) { const m = new THREE.Mesh(mergeGeometries(B[k]), M[k]); m.castShadow = k !== 'amb' && k !== 'carpet'; m.receiveShadow = k !== 'amb'; root.add(m); }
   /* ── 손 ── */
-  const H = hands({ grip: w.g * 1.06, sleeve: c.sleeve || '#3a4a5c', cloth: X.fabric }), handG = new THREE.Group(); tiltG.add(handG); const a0 = w.hand ?? 0.1; for (const h of H) { const an = h.s > 0 ? a0 : Math.PI - a0, p = rimP(an); h.h.position.set(p[0], p[1], 0); h.h.rotation.z = h.s > 0 ? a0 : -a0; handG.add(h.h); root.add(h.sl); }
+  const H = hands({ grip: w.g * 1.06, sleeve: c.sleeve || '#3a4a5c', cloth: X.fabric }), handG = new THREE.Group(); tiltG.add(handG); const a0 = w.hand ?? 0.1; for (const h of H) { const an = h.s > 0 ? a0 : Math.PI - a0, p = rimP(an); h.h.position.set(p[0], p[1], 0); h.h.rotation.z = h.s > 0 ? a0 : -a0; h.an = an; h.z0 = h.h.rotation.z; h.u = 0; h.k = 0; handG.add(h.h); root.add(h.sl); }
   root.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
-  const st = { spin, handG, H, dyn, needles, tiltG, E, dayMats, amb: M.amb, ambCol, S, hoodY: ey, roofY: open ? 99 : b.H - 0.06, half: RW, wsZ: wsT, open, v1: new V(), v2: new V(), last: dyn.map(() => -9), acc: M.acc }; root.userData.st = st; st.cup = root.userData.cup; st.face = root.userData.face; return root;
+  const st = { spin, handG, H, rimP, wh: 0, ht: 0, dyn, needles, tiltG, E, dayMats, amb: M.amb, ambCol, S, hoodY: ey, roofY: open ? 99 : b.H - 0.06, half: RW, wsZ: wsT, open, v1: new V(), v2: new V(), last: dyn.map(() => -9), acc: M.acc }; root.userData.st = st; st.cup = root.userData.cup; st.face = root.userData.face; return root;
+}
+/* 손은 핸들을 쥔 채 같이 돌다가, 팔이 불편해지면 한 손씩 떼어 다시 잡는다 */
+function grip(c, s) {
+  const w = s.wheel, dt = clamp(s.t - c.ht, 0, 0.1), dw = clamp(w - c.wh, -0.5, 0.5); c.ht = s.t; c.wh = w; c.dir = Math.abs(dw) > 0.0015 ? Math.sign(dw) : c.dir || 0; c.still = Math.abs(dw) < dt * 0.35 ? (c.still || 0) + dt : 0; const [A, B] = c.H;
+  for (const h of c.H) {
+    const o = h === A ? B : A; if (h.k > 0) { h.k = Math.min(1, h.k + dt / 0.26); const e = h.k * h.k * (3 - 2 * h.k), to = Math.abs(w) < 0.25 ? w : h.to; h.u = lerp(h.u0, to, e); if (h.k >= 1) h.k = 0; }
+    else { h.u += dw; const g = Math.sign(h.u), lim = h.s * g > 0 ? 0.7 : 0.95; if (Math.abs(h.u) > lim && c.dir === g && !o.k) { h.k = 0.001; h.u0 = h.u; h.to = -g * 0.42; } else if (!o.k && Math.abs(h.u - w) > 0.12 && (Math.abs(w) < 0.3 || (c.still > 0.5 && Math.abs(h.u) > 0.6))) { h.k = 0.001; h.u0 = h.u; h.to = Math.abs(w) < 0.3 ? w : g * 0.12; } h.u = clamp(h.u, -1.5, 1.5); }
+    const lift = h.k > 0 ? Math.sin(h.k * Math.PI) : 0, p = c.rimP(h.an - h.u + w), cs = Math.cos(w), sn = Math.sin(w), x = p[0] * cs + p[1] * sn, y = -p[0] * sn + p[1] * cs, r = Math.hypot(x, y) || 1, q = 1 + lift * 0.03 / r; h.h.position.set(x * q, y * q, lift * 0.022); h.h.rotation.z = h.z0 - h.u * 0.42; // 손목은 덜 꺾이고 손바닥이 림을 타고 돈다
+  }
 }
 /* 매 프레임: 핸들, 손, 바늘, 화면 */
 export function tickCabin(root, s, night) {
-  const c = root.userData.st; c.spin.rotation.z = -s.wheel; const ha = clamp(s.wheel, -0.72, 0.72); c.handG.rotation.z = -ha; c.tiltG.updateMatrix(); c.handG.updateMatrix();
-  for (const h of c.H) { h.h.updateMatrix(); const w = c.v1.copy(h.wrist).applyMatrix4(h.h.matrix).applyMatrix4(c.handG.matrix).applyMatrix4(c.tiltG.matrix); const e = c.v2.set(c.E.x + h.s * 0.34, c.E.y - 0.70, c.E.z - 0.06); h.sl.position.copy(w); h.sl.lookAt(e); }
+  const c = root.userData.st; c.spin.rotation.z = -s.wheel; grip(c, s); c.tiltG.updateMatrix(); c.handG.updateMatrix();
+  for (const h of c.H) { h.h.updateMatrix(); const w = c.v1.copy(h.wrist).applyMatrix4(h.h.matrix).applyMatrix4(c.handG.matrix).applyMatrix4(c.tiltG.matrix); if (!h.w0) h.w0 = w.clone(); const e = c.v2.set(c.E.x + h.s * 0.34 + (w.x - h.w0.x) * 0.55, c.E.y - 0.70 + (w.y - h.w0.y) * 0.7, c.E.z - 0.06); h.sl.position.copy(w); h.sl.lookAt(e); }
   for (const n of c.needles) { const v = n.src === 'rpm' ? s.rpm : n.src === 'spd' ? s.kmh : n.src === 'fuel' ? s.soc : n.src === 'temp' ? 55 : n.src === 'g' ? 50 + s.roll * 900 : n.src === 'kw' ? 30 + clamp(s.kwF, -0.35, 1) * 100 : n.src === 'boost' ? s.boost * 100 : 0; n.m.rotation.z = -needleAngle(v, n.max); }
   const k = lerp(1.0, 0.78, night); for (const m of c.dayMats) m.color.setScalar(k); if (c.face) c.face.color.setScalar(lerp(s.lit, 0.95, night)); c.amb.color.copy(c.ambCol).multiplyScalar(lerp(0.12, 0.95, night));
   let bi = -1, bo = 1; c.dyn.forEach((d, i) => { const o = (s.t - c.last[i]) * d.hz; if (o >= bo) { bo = o; bi = i; } }); if (bi >= 0) { const d = c.dyn[bi]; c.last[bi] = s.t; d.f(d.x, d.w, d.h, d.ex ? { ...s, ...d.ex } : s); d.t.needsUpdate = true; }

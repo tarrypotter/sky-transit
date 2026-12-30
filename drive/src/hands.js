@@ -26,7 +26,7 @@ function nets(f, lo, hi, st) {
 const ED = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
 const cache = {};
 export function handGeo(grip) {
-  const key = grip.toFixed(4); if (cache[key]) return cache[key]; const f = field(grip), g = nets(f, [-0.045, -0.12, -0.05], [0.12, 0.07, 0.165], 0.0036); g.deleteAttribute('uv');
+  const key = grip.toFixed(4); if (cache[key]) return cache[key]; const f = field(grip), g = nets(f, [-0.045, -0.12, -0.05], [0.12, 0.07, 0.146], 0.0036); g.deleteAttribute('uv');
   const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const kn = Math.exp(-Math.pow((x - grip - 0.024) / 0.012, 2) - Math.pow((z - 0.004) / 0.016, 2)) * 0.6 + Math.exp(-Math.pow((z + grip + 0.012) / 0.01, 2)) * 0.35; const cr = Math.abs(Math.sin((y + 0.0205) / 0.0205 * Math.PI)); c.set([0.47 + kn * 0.05, 0.265 - kn * 0.05, 0.175 - kn * 0.04].map((v) => v * lerp(1, 0.92, (1 - cr) * (z < 0.01 ? 1 : 0))), i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return (cache[key] = g);
 }
 export function hands(o) {
@@ -37,7 +37,7 @@ export function hands(o) {
     const h = new THREE.Group(), m = new THREE.Mesh(geo, skin); m.castShadow = m.receiveShadow = true; h.add(m); if (s < 0) m.scale.x = -1; // 거울상
     // 소매
     const N = 22, A = 20, P = [], I = [], uv = []; for (let i = 0; i <= N; i++) { const t = i / N, r = lerp(0.034, 0.062, Math.pow(t, 0.8)) + (i === 0 ? -0.004 : 0) + (i > 0 && i < 3 ? 0.002 : 0); for (let a = 0; a <= A; a++) { const q = a / A * Math.PI * 2, fold = 1 + 0.045 * Math.sin(t * 34 + Math.sin(q * 2) * 1.7) * Math.exp(-t * 2.2) + 0.03 * Math.sin(t * 13 + q * 3); P.push(Math.cos(q) * r * fold * 1.08, Math.sin(q) * r * fold, t * 0.36 - 0.012); uv.push(a / A * 3, t * 5); } } for (let i = 0; i < N; i++) for (let a = 0; a < A; a++) { const k = i * (A + 1) + a; I.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals(); const sl = new THREE.Mesh(g, cloth); sl.castShadow = sl.receiveShadow = true;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals(); const sl = new THREE.Mesh(g, cloth); sl.castShadow = sl.receiveShadow = true; { const k = new THREE.Mesh(new THREE.SphereGeometry(0.0385, 20, 14), cloth); k.position.z = 0.012; k.scale.set(1.02, 0.96, 1); k.castShadow = k.receiveShadow = true; sl.add(k); } // 손목이 꺾여도 소매가 이어지게
     out.push({ s, h, sl, wrist: new THREE.Vector3(s * (o.grip + 0.0555), -0.0705, 0.127) });
   }
   return out;

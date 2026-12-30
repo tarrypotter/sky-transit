@@ -4,6 +4,7 @@ import { Road, RealRoad, CHUNK, DS } from './road.js';
 import { U, patch } from './sky.js';
 import * as T from './tex.js';
 import { REAL } from './real.js';
+import { KOREA } from './korea.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const V = THREE.Vector3, M4 = THREE.Matrix4;
@@ -366,12 +367,12 @@ export class World {
       let m = 1e9; for (let j = Math.max(0, gi - 40); j < gi + 40; j += 2) { const a = o.x - R.X[j], b = o.z - R.Z[j]; m = Math.min(m, a * a + b * b); } if (Math.sqrt(m) < E + (kind === 'grass' ? 0.15 : kind === 'bush' || kind === 'reed' ? 0.9 : 2.0)) return null; if ((id === 'coast' || this.c.sea) && y < 2.5) return null; if (R.zone(s, 'tunnel') && Math.abs(d) < E + 14) return null; if (R.zoneW(s, 'bridge', 10) > 0.3 && Math.abs(d) < E + 4) return null;
       const e = { x: o.x, y: y - 0.08, z: o.z, s: sc, ry: r() * TAU, c: col, d, ls: s - s0 }; L[kind].push(e); return e; };
     const G = { coast: { n: 150, near: 12, k: ['pine', 'broad', 'pine'], far: ['farB', 'farC'] }, pass: { n: 400, near: 26, k: ['broad', 'broad2', 'con'], far: ['farB', 'farB', 'farC'] }, highway: { n: 150, near: 5, k: ['broad', 'pine'], far: ['farB', 'farC', 'farB'] }, forest: { n: 190, near: 62, k: ['con', 'broad2', 'con', 'broad'], far: ['farC', 'farB'] }, track: { n: 14, near: 0, k: ['broad'], far: ['farB', 'farC'] }, desert: { n: 0, near: 0, k: ['broad'], far: ['farB'] }, bridge: { n: 60, near: 0, k: ['broad'], far: ['farB', 'farC'] }, country: { n: 170, near: 0, k: ['broad'], far: ['farB', 'farB', 'farC'] }, field: { n: 40, near: 3, k: ['pine'], far: ['farB'] } }[id] || { n: 0, near: 0, k: ['broad', 'pine', 'broad2'], far: ['farB', 'farC', 'farB'] }, sn = this.c.snowy, map = R.map; let sgn = () => r.sign(), bare = 1;
-    if (map) { const v = { f: 1, p: 0.6, a: 0.22, b: 0.10, w: 0 }, a = v[R.side(c.k, -1)], b = R.clear(c.k) ? 0 : v[R.side(c.k, 1)], cty = id === 'city'; Object.assign(G, { k: ['broad', 'pine', 'broad2'], far: ['farB', 'farC', 'farB'], n: Math.round(150 * (a + b)), near: Math.round((cty ? 9 : 14) * (a + b)) }); bare = a + b; sgn = () => (r() * (a + b) < a ? -1 : 1); }
+    if (map) { const v = { f: 1.5, p: 0.7, a: 0.2, b: 0.12, w: 0 }, a = v[R.side(c.k, -1)], b = R.clear(c.k) ? 0 : v[R.side(c.k, 1)], cty = id === 'city'; Object.assign(G, { k: ['broad', 'pine', 'broad2'], far: ['farB', 'farB', 'farB', 'farB', 'farB', 'farB', 'farC'], n: Math.round((this.lite ? 120 : 165) * (a + b)), near: Math.round((cty ? 9 : 14) * (a + b)) }); bare = a + b; sgn = () => (r() * (a + b) < a ? -1 : 1); }
     if (sn) Object.assign(G, { k: ['con'], far: ['farC'], n: 330, near: 34 });
     const tint = () => { const t = r(); if (id === 'country' && t < 0.35) { const g = 0.85 + r() * 0.3; return [2.3 * g, 1.15 * g, 1.6 * g]; } if (id === 'pass') return t < 0.3 ? [1.5, 0.62, 0.22] : t < 0.52 ? [1.55, 1.0, 0.25] : t < 0.7 ? [1.3, 0.42, 0.2] : t < 0.85 ? [1.05, 0.85, 0.35] : [0.8, 0.85, 0.5]; const g = 0.72 + r() * 0.4; return id === 'forest' ? [g * 0.75, g * 0.92, g * 0.6] : [g * 0.88, g, g * 0.68]; };
     const cn = (k) => { const g = 0.7 + r() * 0.35; return k === 'pine' ? [g * 0.85, g, g * 0.7] : [g * 0.72, g * 0.92, g * 0.72]; };
     for (let i = 0; i < G.near; i++) { const k = r.pick(G.k), sd = sgn(), s = s0 + r() * CHUNK, d = sd * (E + (id === 'forest' ? 2 : map && id === 'city' ? 6.5 : 3.2) + Math.pow(r(), 1.4) * (id === 'highway' ? 30 : 22)); const e = put(k, s, d, 0.8 + r() * 0.6, k === 'pine' || k === 'con' ? cn(k) : tint()); if (e) tr.push({ ...e, sc: [e.s * (k === 'pine' ? 1 : 1), e.s * (k === 'pine' ? 1.25 : k === 'con' ? 1.5 : 1), e.s], s: undefined, c: k === 'pine' ? [1.35, 0.85, 0.6] : [0.9, 0.9, 0.9] }); if (i % 16 === 15) yield; }
-    for (let i = 0; i < G.n; i++) { const k = r.pick(G.far), sd = sgn(), q = r(), e = 22 + q * q * (id === 'track' ? 340 : 190); if (id === 'track' && e < 150) continue; put(k, s0 + r() * CHUNK, sd * (E + e), 0.85 + r() * 0.7, (k === 'farC' ? cn(k) : tint()).map((v) => v * 0.7)); if (i % 20 === 19) yield; }
+    for (let i = 0; i < G.n; i++) { const k = r.pick(G.far), sd = sgn(), q = r(), e = map ? (id === 'city' ? 22 : 11) + Math.pow(q, 1.5) * (R.side(c.k, sd) === 'f' ? 130 : 210) : 22 + q * q * (id === 'track' ? 340 : 190); if (id === 'track' && e < 150) continue; put(k, s0 + r() * CHUNK, sd * (E + e), 0.85 + r() * 0.7, (k === 'farC' ? cn(k) : tint()).map((v) => v * 0.7)); if (i % 20 === 19) yield; }
     if (id === 'desert' || id === 'field' || id === 'country') yield* this.special(c, r, s0, E, put, tr, L);
     if (id !== 'track' && id !== 'bridge' && !sn && !(map && id === 'city')) { const dry = id === 'pass' ? [1.35, 1.0, 0.5] : id === 'coast' ? [0.95, 1.0, 0.5] : id === 'desert' ? [1.5, 1.05, 0.5] : [0.75, 0.95, 0.42]; const N = id === 'highway' ? 90 : id === 'desert' ? 70 : 210; for (let i = 0; i < N; i++) { const g = 0.7 + r() * 0.5; put('grass', s0 + r() * CHUNK, r.sign() * (E + 0.3 + Math.pow(r(), 1.7) * 9), 0.7 + r() * 1.0, dry.map((v) => v * g)); if (i % 30 === 29) yield; }
       for (let i = 0; i < 26; i++) put(id === 'desert' ? 'bush' : id === 'pass' || id === 'coast' ? (r() < 0.55 ? 'reed' : 'bush') : 'bush', s0 + r() * CHUNK, r.sign() * (E + 1 + r() * 8), 0.6 + r() * 0.7, id === 'desert' ? [1.0, 0.85, 0.5] : id === 'pass' && r() < 0.5 ? [1.3, 0.8, 0.35] : [0.8, 0.95, 0.55]); }
@@ -418,7 +419,7 @@ export class World {
     }
     this.inst(c, this.g.box, this.bMat, B, { b: 1, cast: true }); this.inst(c, this.g.box, this.prop, roof.filter((q) => !q.cyl)); this.inst(c, this.g.cyl, this.prop, roof.filter((q) => q.cyl)); if (!sg.empty) this.add(c, sg.make(), this.shop); yield;
     if (city) { const tr = [], tk = []; for (const sd of [-1, 1]) for (let i = 0; i < 7; i++) { const ls = i * 13.6 + 6; if ((sd > 0 && R.clear(c.k)) || (cross && ls > 24 && ls < 72) || (gas === sd && ls > 28 && ls < 68) || (sub && sub[1] === sd && ls < 24) || R.zone(s0 + ls, 'tunnel') || R.zone(s0 + ls, 'bridge')) continue; const p = pt(Math.round(ls / DS), sd * (E + 1.1), 0.1), g = 0.8 + r() * 0.35, s = 0.6 + r() * 0.16, e = { x: p[0] + O.x, y: p[1] + O.y, z: p[2] + O.z, s, ry: r() * TAU, c: r() < 0.16 ? [1.12 * g, 0.92 * g, 0.26 * g] : [0.50 * g, 0.62 * g, 0.34 * g], d: sd * (E + 1), ls, h: 4 }; tr.push(e); tk.push({ ...e, s: undefined, sc: [s, s, s], h: 1.5, c: [0.9, 0.9, 0.9] }); } this.inst(c, this.g.broad2, this.fol, tr, { cast: true }); this.inst(c, this.g.trunk, this.trunk, tk, { cast: true }); }
-    yield; this.places(c, r, P, pt, strip2(this, P, pt), s0, E); yield; if (R.wet.has(c.k)) { const p = P[24], g = new THREE.PlaneGeometry(1300, CHUNK + 60); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, this.seaMat); m.userData.own = true; m.position.set(p.x, p.y - 9.2, p.z); m.rotation.y = -p.th; c.g.add(m); }
+    yield; this.places(c, r, P, pt, strip2(this, P, pt), s0, E); yield; yield* this.korea(c, r, P, pt, strip2(this, P, pt), s0, E); if (R.wet.has(c.k)) { const p = P[24], g = new THREE.PlaneGeometry(1300, CHUNK + 60); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, this.seaMat); m.userData.own = true; m.position.set(p.x, p.y - 9.2, p.z); m.rotation.y = -p.th; c.g.add(m); }
     if (c.k === R.map.p.length - 2 && R.map.goal) this.goal(c, P, E, R.map.goal);
   }
   /* 도착하는 곳: 교회나 드라이브스루 식당을 본뜬 단순한 건물 */
@@ -538,4 +539,4 @@ export class World {
   }
 }
 const _c = new THREE.Color();
-Object.assign(World.prototype, REAL);
+Object.assign(World.prototype, REAL, KOREA);

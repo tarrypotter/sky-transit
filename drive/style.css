@@ -150,7 +150,7 @@ dialog h2:focus{outline:0}
 dialog h2{font:400 26px/1.15 'Gasoek One',sans-serif;letter-spacing:0}
 dialog button:not(.go):not(.ic):not(.sg){min-height:50px;font-size:17px;text-align:left;border-bottom:1.5px solid rgba(20,22,24,.14);width:100%}
 dialog .go{background:#16181a;color:#f4f1ea;width:100%}
-#pause[open]{display:grid}#pause .go{margin:18px 0 8px}#pause button:last-child{border:0!important}
+#pause[open]{display:grid}#ways2{margin:0 0 6px}#ways2[hidden]{display:none}#ways2 .sg{flex:1}#pause .go{margin:18px 0 8px}#pause button:last-child{border:0!important}
 #pause.done button:last-child{border:0}
 #settings header{display:flex;align-items:center;justify-content:space-between;margin:-8px -10px 8px 0}
 #settings .ic{color:inherit}
@@ -204,7 +204,7 @@ dialog .go{background:#16181a;color:#f4f1ea;width:100%}
   .row{min-height:42px}.row button{min-height:42px;font-size:15px}
   #best{font-size:13px;margin-bottom:5px}
   .p-b{width:86px;height:84px}.p-g{width:66px;height:128px}#hint p{top:calc(var(--t) + 118px)}#around{width:124px;height:140px}.keys #around{width:140px;height:156px}
-  #pause[open]{grid-template-columns:1fr 1fr;gap:0 24px}#pause h2,#pause .go{grid-column:1/-1}#pause .go{margin:10px 0 4px}
+  #pause[open]{grid-template-columns:1fr 1fr;gap:0 24px}#pause h2,#pause .go,#ways2{grid-column:1/-1}#pause .go{margin:10px 0 4px}
   dialog{padding:18px 22px}
   #settings,#result{width:min(560px,calc(100vw - 32px - var(--l) - var(--r)))}
   #tip{top:calc(var(--t) + 70px);font-size:15px}

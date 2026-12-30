@@ -100,7 +100,7 @@ function steerUI() { $('#arrows').hidden = S.steer !== 'button'; }
 function viewUI() { $('#speed').hidden = game.view === 'seat'; aroundOn(); }
 function auto(on) { if (!game) return; if (game.auto !== !!on && playing) snd.hit(on ? 'auto' : 'off'); if (game.auto && !on) game.blink = 0; game.auto = !!on; if (on) game.grab = undefined; $('[data-act=auto]').setAttribute('aria-pressed', !!on); aroundOn(); arT = 0; }
 /* 차 안 화면에 둘레가 나오면 겹쳐 띄우지 않는다 */
-function aroundOn() { $('#around').hidden = !game.auto || (game.view === 'seat' && W > H * 1.15 && !!game.spec.cab.screen); }
+function aroundOn() { $('#hud').classList.toggle('self', game.auto); $('#around').hidden = !game.auto || (game.view === 'seat' && W > H * 1.15 && !!game.spec.cab.screen); }
 let arT = 0; /* 자율주행 중에 둘레의 차와 갈 길을 보여 준다 */
 function aroundUI(dt) { arT -= dt; if (arT > 0 || !game.auto) return; arT = 0.05; const cv = $('#around'), k = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k); if (!w) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); around(x, w, h, game.around(), { cy: 0.8, far: 40 }); }
 let hudN = 0, blinkNow = 0; function gearUI() { $('#gear').classList.toggle('r', !!inp.rev); const m = !!game && !!game.c && S.shift === 'man' && !game.c.d.ev; $('#shift').hidden = !m; } function blinkUI() { blinkNow = game.blink; const b = $$('#blinks button'); b[0].classList.toggle('on', blinkNow === -1); b[1].classList.toggle('on', blinkNow === 1); }

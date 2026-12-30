@@ -125,6 +125,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #arrows button{width:84px;height:84px;display:grid;place-items:center}
 #arrows svg{width:36px;height:36px}
 .keys #pedals,.keys #arrows{display:none}
+#pedals{transition:opacity .3s}.self #pedals:not(:active){opacity:.38}
 #hint{position:absolute;inset:0;pointer-events:none;transition:opacity .5s;font-size:15px;text-align:center}
 #hint p{position:absolute;left:50%;top:calc(var(--t) + 146px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:rgba(10,12,14,.72);padding:9px 14px;border-radius:4px}
 .idle .hb:not([aria-pressed=true]){opacity:.55}

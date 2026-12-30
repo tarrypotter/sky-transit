@@ -46,7 +46,7 @@ export class Car {
         if (d.turbo) this.boost += ((thr * smooth(0.15, 0.4, this.rpm / d.red)) - this.boost) * h * 3.2; const tb = d.turbo ? 0.55 + 0.45 * this.boost : 1;
         Fd = thr * torque(d, this.rpm) * tb * ratio * 0.9 / this.R; if (rev) Fd = -this.thr * 4200 * (vx > -6 ? 1 : 0); else if (this.gear > 0 && vx > 1) Fd -= (1 - thr) * (0.045 * d.T * (0.35 + this.rpm / d.red)) * ratio / this.R; if (this.rpm > d.red * 0.995 && this.limitCut <= 0) { this.limitCut = 0.045; this.ev.push('limit'); } kw = Fd * vx / 1000; if (av * 3.6 > d.vmax) Fd = Math.min(Fd, 0);
       }
-      if (!d.ev && !rev && thr < 0.06 && vx > 0.25 && vx < 1.9) Fd += d.m * 0.85 * (1 - vx / 1.9);
+      if (!d.ev && !inp.rev && !rev && thr < 0.06 && vx > 0.25 && vx < 1.9) Fd += d.m * 0.85 * (1 - vx / 1.9);
       const brkF = this.brk * d.m * G * 1.18 * Math.min(1, mu + 0.12), W = d.m * G, tr = d.m * this.ax * this.h / this.wb, down = d.cl * 0.6 * vx * vx; let Nf = Math.max(W * d.f - tr + down * 0.45, 300), Nr = Math.max(W * (1 - d.f) + tr + down * 0.55, 300);
       const mf = mu * Math.pow(Nf / (W * d.f), -0.12), mr = mu * Math.pow(Nr / (W * (1 - d.f)), -0.12) * 1.04; let a = d.a; if (d.a < 0.9 && d.a > 0.1) a = clamp(d.a + (Math.abs(this.slipF || 0) > 0.09 ? 0.15 : 0) - (this.spinR || 0) * 0.3, 0.2, 0.85); this.split = a;
       let Ff = Fd * (1 - a), Fr = Fd * a; const sB = Math.sign(vx) || 0, hold = av < 0.35; if (!hold) { Ff -= sB * brkF * 0.62; Fr -= sB * brkF * 0.38; }

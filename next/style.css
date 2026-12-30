@@ -175,8 +175,10 @@ dialog>h2+.go{margin-top:16px}
   #gauge{bottom:calc(var(--b) + 16px)}[data-mode=drive] #gauge{left:calc(var(--l) + 90px);transform:none;width:190px}
   #tip{bottom:auto;top:calc(var(--t) + 118px);left:auto;right:calc(var(--r) + 118px);max-width:300px}
   #mark{top:19%}
-  #courses button{min-height:42px}
+  #board{padding-top:calc(var(--t) + 2px)}#map,#rank{display:none}#lines button{min-height:44px}#courses button{min-height:39px}#opts{padding-top:2px}.seg button{min-height:42px}
+  #board .acts{padding:7px 0 calc(var(--b) + 11px)}.acts button{min-height:46px}
 }
+@media (orientation:portrait) and (max-height:640px){#board{max-height:80%}#map,#rank{display:none}#courses button{min-height:42px}.acts button{min-height:48px}.acts{padding-bottom:calc(var(--b) + 12px)}}
 @media (min-width:700px) and (min-height:521px){#meter{right:calc(var(--r) + 24px)}#lever{right:calc(var(--r) + 24px);bottom:calc(var(--b) + 28px)}#left{left:calc(var(--l) + 24px);bottom:calc(var(--b) + 28px)}#sign{top:calc(var(--t) + 16px)}#tip{left:auto;right:calc(var(--r) + 136px);bottom:calc(var(--b) + 120px)}#kmh{font-size:70px}}
 @media (orientation:portrait) and (min-width:700px){#board{padding-left:calc(var(--l) + 44px);padding-right:calc(var(--r) + 44px)}#courses [aria-pressed=true]::before{left:-44px}#courses button{min-height:54px}}
 @media (max-width:359px){.seg button{padding:0 7px;font-size:14.5px}#board{padding-left:16px;padding-right:16px}#courses [aria-pressed=true]::before{left:-16px}}

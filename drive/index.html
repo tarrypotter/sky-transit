@@ -19,7 +19,7 @@
 <link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/plate-n.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=1.10.4">
+<link rel="stylesheet" href="./style.css?v=1.11.0">
 </head>
 <body data-screen="boot">
 <canvas id="gl" aria-label="운전 화면"></canvas>
@@ -51,7 +51,7 @@
 <section id="hud" class="scr" aria-label="운전" hidden>
   <div id="pad"></div>
   <div class="hud-top"><button class="hb" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="hb" data-act="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><div id="stat" hidden><b></b><span></span><i><s></s></i></div><button class="hb wide" data-act="auto" aria-pressed="false">자율주행</button><button class="hb" data-act="view" aria-label="보는 자리 바꾸기"><svg viewBox="0 0 24 24"><path d="M3.5 12S6.6 6.5 12 6.5 20.5 12 20.5 12 17.4 17.5 12 17.5 3.5 12 3.5 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
-  <div id="pace" role="group" aria-label="자율주행" hidden><div class="r"><button class="sy" data-act="sty0">안전</button><button class="sy" data-act="sty1">무난</button><button class="sy" data-act="sty2">빠름</button></div><div class="r"><button class="st" data-act="slower" aria-label="더 천천히"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><div aria-live="polite"><b></b><span></span></div><button class="st" data-act="faster" aria-label="더 빠르게"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div><p id="why" aria-live="polite"></p></div>
+  <div id="pace" role="group" aria-label="자율주행" hidden><div class="r"><button class="fd" data-act="fold" aria-expanded="true" aria-label="자율주행 속도 접기"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg><i class="mn"></i><i class="mw"></i></button><button class="sy" data-act="sty0">안전</button><button class="sy" data-act="sty1">무난</button><button class="sy" data-act="sty2">빠름</button></div><div class="r"><button class="st" data-act="slower" aria-label="더 천천히"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><div aria-live="polite"><b></b><span></span></div><button class="st" data-act="faster" aria-label="더 빠르게"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div><p id="why" aria-live="polite"></p></div>
   <div id="turn" hidden><svg viewBox="0 0 24 24"><path d="M8 20v-7a4 4 0 0 1 4-4h6M14 5l4.5 4-4.5 4"/></svg><div><b></b><span></span></div></div>
   <div id="count" aria-live="assertive"></div><p id="tip" hidden></p>
   <button id="back" data-act="rescue" hidden>길로 돌아가기</button>
@@ -88,6 +88,6 @@ setTimeout(function(){if(!q.ok)q.fail('여는 데 너무 오래 걸려요.<br>�
 })();
 </script>
 <script nomodule>__boot.fail('사파리 버전이 낮아서 열 수 없어요.<br>아이폰 설정에서 업데이트한 뒤 열어 주세요.','옛 브라우저')</script>
-<script type="module" src="./app.js?v=1.10.4"></script>
+<script type="module" src="./app.js?v=1.11.0"></script>
 </body>
 </html>

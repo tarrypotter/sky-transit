@@ -19,7 +19,7 @@
 <link rel="preload" href="./fonts/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/plate-n.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=1.9.1">
+<link rel="stylesheet" href="./style.css?v=1.10.0">
 </head>
 <body data-screen="boot">
 <canvas id="gl" aria-label="운전 화면"></canvas>
@@ -59,6 +59,7 @@
   <div id="arrows" hidden><button data-hold="left" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button data-hold="right" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
   <div id="blinks"><button data-act="bl" aria-label="왼쪽 깜빡이"><svg viewBox="0 0 24 24"><path d="M11 6 4 12l7 6v-4h9v-4h-9z"/></svg></button><button data-act="br" aria-label="오른쪽 깜빡이"><svg viewBox="0 0 24 24"><path d="m13 6 7 6-7 6v-4H4v-4h9z"/></svg></button><button data-act="horn" aria-label="경적"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l7 4V6L8 10zM18.5 9.5a4 4 0 0 1 0 5"/></svg></button></div>
   <div id="pedals"><div id="shift" hidden><button data-act="up" aria-label="기어 올리기"><svg viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></svg></button><button data-act="dn" aria-label="기어 내리기"><svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></button></div><div class="col"><button id="gear" data-act="gear" aria-label="전진과 후진 바꾸기"><b>D</b><b>R</b></button><button data-hold="brk" class="p-b" aria-label="브레이크"><i></i></button></div><button data-hold="gas" class="p-g" aria-label="가속"><i></i></button></div>
+  <i class="sm" id="ml" hidden aria-hidden="true"></i><i class="sm" id="mr" hidden aria-hidden="true"></i>
   <div id="wheel" hidden aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="w0"/><path class="w1" d="M14 57 38 52Q60 45 82 52L106 57 105 67 80 69Q74 82 67 84L65 107H55L53 84Q46 82 40 69L15 67z"/><circle cx="60" cy="60" r="50" class="w2"/><circle cx="60" cy="63" r="13" class="w3"/><path class="w4" d="M55 10h10"/></svg></div>
   <canvas id="around" hidden aria-hidden="true"></canvas>
   <div id="hint" hidden></div>
@@ -87,6 +88,6 @@ setTimeout(function(){if(!q.ok)q.fail('여는 데 너무 오래 걸려요.<br>�
 })();
 </script>
 <script nomodule>__boot.fail('사파리 버전이 낮아서 열 수 없어요.<br>아이폰 설정에서 업데이트한 뒤 열어 주세요.','옛 브라우저')</script>
-<script type="module" src="./app.js?v=1.9.1"></script>
+<script type="module" src="./app.js?v=1.10.0"></script>
 </body>
 </html>

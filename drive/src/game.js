@@ -20,7 +20,7 @@ export class Game {
   constructor(renderer, sound, o = {}) {
     this.touch = !!o.touch; this.lite = o.lite || 0;
     this.r = renderer; this.snd = sound; this.scene = new THREE.Scene(); this.sky = new Sky(renderer); const k = this.sky; this.scene.add(k.mesh, k.sun, k.sun.target, k.hemi); this.world = new World(this.scene, renderer); this.traffic = new Traffic(this.scene, this.world); this.people = new People(this.scene, this.world, o.touch ? 20 : 28); this.wx = new Weather(this.scene);
-    this.cam = new THREE.PerspectiveCamera(66, 1, 0.045, 3600); this.cam.rotation.order = 'YXZ'; this.car3 = new THREE.Group(); this.car3.rotation.order = 'YXZ'; this.scene.add(this.car3); this.mt = new THREE.WebGLRenderTarget(640, 220, { samples: 0 }); this.mt.texture.generateMipmaps = false; this.mc = new THREE.PerspectiveCamera(30, 640 / 220, 0.4, 700); this.mc.rotation.order = 'YXZ';
+    this.cam = new THREE.PerspectiveCamera(66, 1, 0.045, 3600); this.cam.rotation.order = 'YXZ'; this.car3 = new THREE.Group(); this.car3.rotation.order = 'YXZ'; this.scene.add(this.car3); { const k = this.lite ? 1 : 1.5; this.mt = new THREE.WebGLRenderTarget(640 * k, 220 * k, { samples: 0 }); } this.side = null; this.mt.texture.generateMipmaps = false; this.mc = new THREE.PerspectiveCamera(30, 640 / 220, 0.4, 700); this.mc.rotation.order = 'YXZ';
     this.view = 'seat'; this.post = null; this.look = { x: 0, y: 0, tx: 0, ty: 0 }; this.t = 0; this.frame = 0; this.o = {}; this.o2 = {}; this.inp = { thr: 0, brk: 0, steer: 0, assist: 1 }; this.auto = false; this.pace = { lo: 1, hi: 1, y: 1 }; this.setQ(2); this.trackKit();
   }
   setQ(q) { if (this.q === q) return; this.q = q; const t = this.touch; this.sky.shadow(q > 1 ? (t ? 1536 : 2048) : 1024, q > 1 ? (t ? 20 : 24) : 16); this.world.far = this.lite ? 430 : q > 1 ? (t ? 820 : 0) : 560; this.world.ahead = Math.min(this.world.ahead || 960, this.world.far || 1e9); this.mc.far = t ? 260 : 700; this.mc.updateProjectionMatrix(); if (this.sky.sun.shadow.map) { this.sky.sun.shadow.map.dispose(); this.sky.sun.shadow.map = null; } this.mirEvery = q > 1 && !t ? 2 : 3; }
@@ -162,7 +162,18 @@ export class Game {
   }
   render() {
     const r = this.r, v = this.view; if (v === 'seat' && this.frame % this.mirEvery === 0) { const e = _p.set(0, this.cst.E.y + 0.06, this.body.userData.S.zT * 0.55).applyMatrix4(this.car3.matrixWorld); this.mc.position.copy(e); this.mc.rotation.set(-0.02, Math.PI - this.c.yaw, 0); this.mc.updateMatrixWorld(true); this.car3.visible = false; const a = r.shadowMap.autoUpdate, w = this.wx.rain.visible, q = this.wx.snow.visible; r.shadowMap.autoUpdate = false; this.wx.rain.visible = this.wx.snow.visible = false; const o = this.sky.mesh.position.clone(); this.sky.mesh.position.copy(e); this.sky.mesh.updateMatrixWorld(); r.setRenderTarget(this.mt); r.render(this.scene, this.mc); r.setRenderTarget(null); this.sky.mesh.position.copy(o); r.shadowMap.autoUpdate = a; this.car3.visible = true; this.wx.rain.visible = w; this.wx.snow.visible = q; }
-    const P = this.post; if (!P) return r.render(this.scene, this.cam); P.begin(); r.render(this.scene, this.cam); P.end(this.look2);
+    const P = this.post; if (!P) r.render(this.scene, this.cam); else { P.begin(); r.render(this.scene, this.cam); P.end(this.look2); }
+    if (v === 'seat' && this.side && this.side.length) this.sides(r);
+  }
+  /* 화면 양옆에 따로 띄우는 사이드미러: 뒤를 비춘 그림에서 왼쪽과 오른쪽을 잘라 그린다 */
+  sides(r) {
+    if (!this.sq) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const m = new THREE.ShaderMaterial({ uniforms: { t: { value: this.mt.texture }, uv4: { value: new THREE.Vector4() }, sz: { value: new THREE.Vector2() }, rad: { value: 12 } }, vertexShader: 'varying vec2 vU; void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 vU; uniform sampler2D t; uniform vec4 uv4; uniform vec2 sz; uniform float rad; void main(){ vec2 q=abs(vU-.5)*sz-(sz*.5-rad); float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad; float a=clamp(.5-d,0.,1.); if(a<=0.) discard; gl_FragColor=vec4(texture2D(t,vec2(mix(uv4.x,uv4.y,vU.x),mix(uv4.z,uv4.w,vU.y))).rgb,a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`, transparent: true, depthTest: false, depthWrite: false, toneMapped: true }); this.sq = new THREE.Mesh(g, m); this.sq.frustumCulled = false; this.ss = new THREE.Scene(); this.ss.add(this.sq); this.sc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); }
+    const u = this.sq.material.uniforms, ac = r.autoClear, sh = r.shadowMap.autoUpdate, pr = r.getPixelRatio(); r.autoClear = false; r.shadowMap.autoUpdate = false; u.t.value = this.mt.texture;
+    for (const m of this.side) { const h = 0.39 * (640 / 220) / (m.w / m.h), v0 = clamp(0.5 - h * 0.5, 0.02, 0.4); r.setViewport(m.x, this.h - m.y - m.h, m.w, m.h); if (m.s < 0) u.uv4.value.set(1, 0.61, v0, v0 + h); else u.uv4.value.set(0.39, 0, v0, v0 + h); u.sz.value.set(m.w * pr, m.h * pr); u.rad.value = m.r * pr; r.render(this.ss, this.sc); }
+    r.setViewport(0, 0, this.w, this.h); r.autoClear = ac; r.shadowMap.autoUpdate = sh;
   }
 }
 const first = (a, b) => (a === undefined ? b : a); const _f = new V(), _r = new V(), _e = new V(), _f2 = new V(), _p = new V(), _v = new V();

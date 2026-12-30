@@ -157,9 +157,11 @@ const SETS = [
   ['steer', '휴대폰 핸들', [['wheel', '핸들'], ['drag', '밀기'], ['tilt', '기울이기'], ['button', '단추']]], ['help', '차로 따라가기 도움', [['0', '끄기'], ['0.35', '조금']]], ['shift', '기어', [['auto', '자동'], ['man', '직접']]], ['voice', '길 안내 소리', [['true', '켜기'], ['false', '끄기']]], ['mir', '사이드미러 크게 보기', [['true', '켜기'], ['false', '끄기']]], ['fov', '시야', [['0.88', '좁게'], ['1', '보통'], ['1.12', '넓게']]], ['pic', '그림', [['low', '가볍게'], ['auto', '자동'], ['high', '선명하게']]],
 ];
 /* 핸들링: 밀어서 맞추고, 바로 적용된다 */
-const HAND = [['sens', '핸들 민감도', 0.5, 1.8, '둔하게', '예민하게'], ['calm', '빠를 때 민감도', 0.5, 1.5, '둔하게', '예민하게'], ['ret', '핸들 돌아오는 힘', 0.3, 2.2, '약하게', '세게'], ['kb', () => (keys ? '키보드 반응' : '단추 반응'), 0.5, 1.8, '천천히', '빠르게'], ['wsz', '핸들 크기', 0.8, 1.25, '작게', '크게']];
+const HAND = [['sens', '핸들 민감도', 0.5, 1.8, '둔하게', '예민하게'], ['calm', '빠를 때 민감도', 0.5, 1.5, '둔하게', '예민하게'], ['ret', '핸들 돌아오는 힘', 0.3, 2.2, '약하게', '세게'], ['kb', () => (keys ? '키보드 반응' : '단추 반응'), 0.5, 1.8, '천천히', '빠르게'], ['wsz', '핸들 크기', 0.75, 1.25, '작게', '크게']];
+/* 이 화면에서 페달이나 거울에 닿지 않고 키울 수 있는 만큼 */
+const wmax = () => { const p = W <= H, b = p ? clamp(W * 0.45, 140, 190) : clamp(H * 0.45, 150, 230), r = p ? W - 212 : H <= 480 ? H - 188 : 1e3; return clamp(Math.floor(r / b * 20) / 20, 1, 1.25); };
 const handSet = () => document.documentElement.style.setProperty('--ws', S.wsz); handSet();
-const pct = (v) => Math.round(v * 100) + '%', handRow = ([k, t, a, b, l, r]) => { t = t.call ? t() : t; return `<label class="sl"><b>${t}</b><output>${pct(S[k])}</output><input type="range" data-h="${k}" min="${a}" max="${b}" step="0.05" value="${S[k]}" aria-label="${t}"><i>${l}</i><i>${r}</i></label>`; };
+const pct = (v) => Math.round(v * 100) + '%', handRow = ([k, t, a, b, l, r]) => { t = t.call ? t() : t; if (k === 'wsz') { b = wmax(); S.wsz = Math.min(S.wsz, b); } return `<label class="sl"><b>${t}</b><output>${pct(S[k])}</output><input type="range" data-h="${k}" min="${a}" max="${b}" step="0.05" value="${S[k]}" aria-label="${t}"><i>${l}</i><i>${r}</i></label>`; };
 const hand = () => { const o = SETS.find((s) => s[0] === 'steer')[2]; return `<div class="set hand"><b class="ti">핸들링</b><button class="sg re" data-re>처음 값으로</button>${touch ? `<div class="seg" role="group" aria-label="휴대폰 핸들">${o.map(([v, n]) => `<button class="sg" data-k="steer" data-v="${v}" aria-pressed="${S.steer === v}">${n}</button>`).join('')}</div>` : ''}${HAND.filter(([k]) => k === 'wsz' ? touch && !keys && S.steer !== 'tilt' : k === 'kb' ? keys || S.steer === 'button' : true).map(handRow).join('')}</div>`; };
 /* 멈춘 화면에서 핸들 방식을 바로 바꾼다 */
 async function setSteer(v) { if (v === 'tilt' && !(await tiltOn())) { note('기울기를 쓸 수 없어요'); return false; } S.steer = v; save(); steerUI(); return true; }
